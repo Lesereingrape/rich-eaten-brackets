@@ -5,7 +5,7 @@ import json
 import os
 import sys
 
-from . import grammar
+from . import blind, grammar
 from .scan import python_files, scan_file, summarize
 
 
@@ -14,6 +14,14 @@ def _rel(path):
         return os.path.relpath(path).replace(os.sep, "/")
     except ValueError:
         # Windows: the scanned tree can sit on another drive than the shell's cwd
+        return path.replace(os.sep, "/")
+
+
+def _under(root, path):
+    """Path as it appears inside the audited tree, so a finding greps as ``path:line``."""
+    try:
+        return os.path.relpath(path, root).replace(os.sep, "/")
+    except ValueError:
         return path.replace(os.sep, "/")
 
 
@@ -53,6 +61,8 @@ def main(argv=None):
                     help="which verdicts to report (default: lost,crash; also wrapped, all)")
     ap.add_argument("--max", type=int, default=200, help="cap the printed findings")
     ap.add_argument("--explain", action="store_true", help="print the markup rule table and exit")
+    ap.add_argument("--blind", action="store_true",
+                    help="report escaped brackets that no test file names (needs a repo root)")
     args = ap.parse_args(argv)
 
     if args.explain:
@@ -62,6 +72,36 @@ def main(argv=None):
             states = ",".join(f"{v['name']}={v['state']}" for v in verdicts) or "nothing"
             print(f"{probe!r:22s} -> {states}" + (f"  raises: {error[:40]}" if error else ""))
         return 0
+
+    if args.blind:
+        # A separate mode because it compares two trees' contents (sources vs tests) rather than
+        # reading one file's markup, and because it is a question about a test suite, not a defect.
+        total_blind = 0
+        for root in args.paths:
+            report = blind.audit(root)
+            total_blind += len(report["blind"])
+            if args.json:
+                print(json.dumps(report, indent=1))
+                continue
+            named = report["asserted"]
+            if not named:
+                summary = "(none)"
+            elif len(named) <= 40:
+                summary = ", ".join(named)
+            else:
+                summary = f"{len(named)} names"
+            print(f"{_rel(root)}: {len(report['sites'])} escaped sites in the markup sinks, "
+                  f"{report['test_files']} test files, names they name: {summary}")
+            blind_sites = sorted(report["blind"], key=lambda s: (s["path"], s["line"]))
+            unwatched = sorted({s["name"] for s in blind_sites})
+            print(f"  {len(blind_sites)} unwatched sites, {len(unwatched)} names: "
+                  f"{', '.join(unwatched[:40]) or '(none)'}")
+            for site in blind_sites[: args.max]:
+                print(f"  unwatched {_under(root, site['path'])}:{site['line']}: "
+                      f"{site['sink']} escapes [{site['name']}] and no test writes that name")
+            if not report["blind"]:
+                print("  every escaped name appears in the test corpus")
+        return 1 if total_blind else 0
 
     findings, scanned = [], 0
     for root in args.paths:

@@ -108,6 +108,7 @@ which commit, because a row from a stale clone is not a claim about today's upst
 | crewai (clone @ `21f25b5ba`, 2026-10-25) | 1451 | 2 | 0 | 17 |
 | crewai devtools cli.py @ `f754383446` (blob read back from upstream) | 1 | 2 | 0 | 2 |
 | PraisonAI legacy CLI file | 7 | 21 | 0 | 19 |
+| PraisonAI `src` @ `c544e611d762` (tarball, after #7185/#7187/#7196/#7197 merged) | 4889 | 0 | 0 | 20 |
 | astrbot | 886 | 0 | 0 | 0 |
 | opentelemetry-python | 870 | 0 | 0 | 0 |
 | locust | 156 | 0 | 0 | 0 |
@@ -130,10 +131,43 @@ with a 2-line escape plus a guard test that renders all 172 bracketed literals i
 with "Not used for the genernal public" -- the devtools CLI is internal tooling, so the lost brackets
 never reach a customer's terminal. The finding stands as a measurement, not as an accepted defect.
 
+## Is the guard test watching? (`--blind`)
+
+```bash
+python -m rich_eaten_brackets --blind src
+```
+
+A bracket fix usually lands with a test that lists the literals it protects:
+`assert "praisonai\\[api]" in hint`. That shape holds only until somebody prints a new one. The
+flag answers, without running anything, which escaped brackets in markup sinks no test file in the
+repo mentions by name -- the difference between a *name-shaped* guard (a list of literals, blind to
+tomorrow's code) and a *rule-shaped* one (render the string, require the bracket to survive).
+
+Measured on PraisonAI `main` at `c544e611d762`, after [PR #7185](https://github.com/MervinPraison/PraisonAI/pull/7185),
+#7187 and #7196 landed 26 escaped install hints plus a name-shaped guard for them:
+
+```
+src: 56 escaped sites in the markup sinks, 2809 test files, names they name: 259 names
+  11 unwatched sites, 5 names: agno, autogen, crewai,autogen, openai-agents, train
+  unwatched praisonai-code/praisonai_code/cli/legacy/praison_ai.py:708: print escapes [train] ...
+```
+
+All 11 sit in the two `cli/legacy/` modules (9 in `praison_ai.py`, 2 in `direct_prompt.py`), which
+were escaped before those PRs and are named by no test -- correct today, unprotected against the next
+refactor. None of the hints the merged PRs fixed appear: of the 25 escaped sites the scanner can
+attribute inside those nine modules, 0 are unwatched. (25, not 26: one hint lives in
+`def _run_aiui_dashboard(port, host, console)`, where `console` arrives as a parameter, and the
+scanner declines to claim a sink it cannot prove is Rich's -- see below.)
+
+`--blind` reads a whole repo, so its comparison is deliberately coarse: a name counts as watched if
+it appears in any string constant in any `test*` file or `tests/` directory, which under-reports
+blind spots rather than inventing them. It never edits a file, and it exits 1 when it finds one, so
+it can gate CI.
+
 ## Tests
 
 ```bash
-python -m pytest                 # 88 passed, no install step needed
+python -m pytest                 # 96 passed, no install step needed
 ```
 
 `pyproject.toml` sets `pythonpath = ["src"]` for pytest, so that command works on a fresh clone.
@@ -143,7 +177,8 @@ The suite is written against installed Rich, not against this package's own beha
 `tests/fixtures/bristles.py` is a defect file that marks its own expected verdicts in comments so
 the scanner is graded against the fixture instead of a hand-kept table, and
 `tests/test_cli.py` covers `--json`, `--state`, `--explain`, `--max`, exit codes, and a Windows
-stdout set to `gbk`. Everything passes on Python 3.12 with rich 14.3.4 and on Python 3.11 with
+stdout set to `gbk`, and `tests/test_blind.py` grades the audit on a name-shaped guard, a
+rule-shaped guard, and a guard that lists nothing. Everything passes on Python 3.12 with rich 14.3.4 and on Python 3.11 with
 rich 15.0.0; the escape-shape test reads the interpreter's warning category rather than hard-coding
 it, because 3.12 promoted `invalid escape sequence` from `DeprecationWarning` to `SyntaxWarning`
 while Rich's rendering of `\[ui]` never changed.

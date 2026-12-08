@@ -9,9 +9,11 @@ hints that get re-folded at 80 columns.
 """
 
 from .grammar import classify, parses_as_style, render, render_error, tokens
+from .blind import asserted_names, audit as blind_audit, escaped_sites
 from .scan import python_files, scan_file, scan_tree
 
-__all__ = ["scan_tree", "scan_file", "python_files", "classify", "tokens", "render",
+__all__ = ["scan_tree", "scan_file", "python_files", "escaped_sites",
+           "asserted_names", "blind_audit", "classify", "tokens", "render",
            "render_error", "parses_as_style", "__version__"]
 
 __version__ = "0.1.0"
