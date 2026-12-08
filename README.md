@@ -201,4 +201,18 @@ It does not patch files. And it is not a security tool: a deleted bracket is a w
 `MarkupError` in a confirmation prompt fails closed -- the human is never asked, which is a bug
 worth fixing precisely because it is not a bypass.
 
+The `wrapped` verdict has a limit worth stating, because the real-world case that found it is not
+detectable this way. It fires on a **literal** longer than the console width; an *interpolated* message
+can reflow at runtime while its literal stays short, and this tool cannot know the length of the hole.
+That is not a hypothetical: in confident-ai/deepeval, `deepeval/test_run/test_run.py` imports
+`from rich import print` and prints `f"Warning: failed to save test run to {db_path}: {e}"` to stderr, so
+the console re-wraps the finished string. On the Actions runner the fold lands inside the words
+`disk I/O error` -- the exact substring their own
+`test_storage_failure_is_a_warning_not_an_error` asserts -- which is why that test fails in run
+`47429988247` (a `push` on `main`) while passing on a laptop. Sweeping the render width over that
+message splits the phrase at 20 of the 81 widths tried, and the same line silently drops a bracketed path
+segment: `/run/[ci]/deepeval.db` reaches the terminal as `/run//deepeval.db`. The fix is to print
+diagnostics through `Console(..., soft_wrap=True, markup=False)`; detecting that pattern statically would
+mean guessing a path length, so this tool declines instead of guessing.
+
 MIT licensed.
