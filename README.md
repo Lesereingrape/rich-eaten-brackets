@@ -62,11 +62,13 @@ fact decides everything a CLI can safely print:
 | `press [c] to continue`, `choose [s]/[d]` | a real style, but applied to a menu letter: the letter is gone | **lost** |
 | `[nosuchstyle]` mid-text | consumed silently (an unknown style is not an error) | **lost** |
 | `[/ui]` alone | `MarkupError` -- nothing in that call reaches the screen | **crash** |
-| `[X]`, `[4]`, `[Errno 2]`, `['a', 'b']`, `[*]`, `[--flag]`, `[Y]/[N]?` | not a tag, printed as written | kept |
+| `print(" [I]")` then `print(" [/I]")` | the opener is safe (uppercase is not a tag), but `/` is, so the closer raises: a marker written as a pair crashes on its second half | **crash** |
+| `[X]`, `[4]`, `[I]`, `[Errno 2]`, `['a', 'b']`, `[*]`, `[--flag]`, `[Y]/[N]?` | not a tag, printed as written | kept |
 | `[bold]saved[/bold]`, `[dim]x[/]` | intentional styling | styled |
 | `[observe]found it[/observe]`, `[theme]x[/theme]` | a name Rich cannot parse, but the literal closes its own run -- so it was markup (a project theme, most likely) | styled |
 | `[bold red]Failed to evict pod: boom` | the tag **opens** the message with its text glued to it, so the style simply runs to the end of the line; every word survives | styled |
-| `  [c] Continue anyway` | the same name, but a space away from its text: that is the key the menu is asking for, and it is gone | **lost** |
+| `[blue]\n==== rule ====` | the tag opens a block on its own line: the line under it is blue, and nothing is deleted | styled |
+| `  [c] Continue anyway` | the same name, but a space or a tab away from its text: that is the key the menu is asking for, and it is gone | **lost** |
 | `[brand]welcome`, when the same file writes `[brand]…[/brand]` anywhere | the file's own style vocabulary | styled |
 | `\[ui]` (an odd number of backslashes) | escaped, printed as `[ui]` | escaped |
 | a >80-column literal through `rich.print` | re-folded when piped or redirected | wrapped |
@@ -86,22 +88,38 @@ markup: `[primary]STATUS:[/] {text}` in pdm, `[bold red]Failed to evict pod: {e}
 `[observe]> Found mentioned issues: {x}[/observe]` in autogen's `_gitty.py`, `[b]The app returned:`
 in textual. `benchmarks/intent_demotions.py` reconstructs the three rules over one population and
 writes every demoted tag with the evidence that silenced it to
-`benchmarks/intent_demotions_2026-12-09.json`; across all twelve trees it demotes 1,329 tags, and
+`benchmarks/intent_demotions_2026-12-09.json`; across all thirteen trees it demotes 1,478 tags, and
 not one of them loses a word written outside its brackets. On the noisy trees the ratio is the whole
-point: mcp-agent goes 430 consumed tags down to 25 findings, PraisonAI's legacy CLI 393 down to 21.
+point: mcp-agent goes 430 consumed tags down to 25 findings, PraisonAI's legacy CLI 393 down to 21, and
+apache/airflow -- 8,066 files, 149 consumed tags, mostly its own CLI's status lines
+(`rich.print("[green]All ok. Providers Manager was not initialized during the CLI parsing.")`) --
+down to none.
 
 A CI gate that starts by telling a maintainer to escape their styling gets its next report ignored,
 so the verdict asks a second question -- did the author mean markup? -- and accepts three pieces of
 evidence from the code: this literal closes the run, the same file pairs this name elsewhere, or the
-tag opens the line with its text glued to it under a name Rich parses as a style. With that rule the
+tag opens the message -- its text glued to it, or the block on the next line -- under a name Rich
+parses as a style. With that rule the
 34 are silent, and the real ones still fire: 21 lost hints in `cli/legacy/` at PraisonAI
 `be03b2cef01c` (the base of #7185) and 0 on `main` today.
 
-The third piece of evidence is deliberately narrow, and a space is what makes it so. PraisonAI's own
+The third piece of evidence is deliberately narrow, and whitespace is what makes it so. PraisonAI's own
 legacy menu writes `print("  [c] Continue anyway")` and `print("  [i] Ignore and add to .gitignore")`
--- a leading tag, a name Rich parses as a style, and two letters the reader never saw. Requiring the
-styled text to be glued to its tag keeps `[bold red]Failed to evict` silent while those two menu
-letters stay findings. Both shapes are pinned in `tests/fixtures/bristles.py`, one line each.
+-- a leading tag, a name Rich parses as a style, and two letters the reader never saw. A style run
+continues from its tag: the text is glued to it (`[bold red]Failed to evict`) or the tag heads a block
+below it (`[blue]` alone on a line, then the rule it colours). Requiring that -- no space and no tab
+between the tag and its text -- keeps both of those silent while the two menu letters stay findings.
+All three shapes are pinned in `tests/fixtures/bristles.py`, one line each.
+
+The block shape came from a live false positive, not from a table. Sweeping apache/airflow `main`
+(`d1214a5624ab`) reported one `lost` tag, and it was this: `airflow-e2e-tests/tests/airflow_e2e_tests/conftest.py:1255`
+prints `console.print(f"[blue]\n{'=' * 50}")`, a tag on its own line above the rule it colours, in a
+file with no `[/blue]` anywhere. Widening the rule for one line is only safe if that line is rare, so
+it was counted first: that shape accounted for exactly one reported finding in all 26 trees, and
+re-running the whole sweep after the change leaves every other row identical to the
+run before it (`brackets_sweep_2026-12-09c.json` vs `brackets_sweep_2026-12-09d.json`). The airflow
+tree is in `benchmarks/intent_demotions_2026-12-09.json` too, where that same tag is listed as demoted
+with no word missing outside its brackets.
 
 ## Which `print` this follows
 
@@ -127,9 +145,9 @@ the copy a pipe or a test harness reads, not the one a human watches.
 
 - the builtin `print` and `logging.*` -- no markup parser runs, nothing is lost;
 - a tag the author meant as markup: this literal closes its run, the same file pairs that name
-  elsewhere, or the tag opens the line with its text glued to it under a name Rich parses as a style
-  (see the styled rows of the table -- `[bold red]Failed to evict pod` loses no words, while
-  `  [c] Continue anyway` loses the letter);
+  elsewhere, or the tag opens the message under a name Rich parses as a style with nothing but a
+  newline between it and what it styles (see the styled rows of the table -- `[bold red]Failed to
+  evict pod` loses no words, while `  [c] Continue anyway` loses the letter);
 - a token whose span touches an f-string hole: `f"[{colour}]"` is not a static literal, and
   masking holes with anything that cannot be a style name invents a `MarkupError` the shipped code
   cannot raise (see `binding.HOLE_FILLER`);
@@ -143,14 +161,19 @@ False alarms cost review trust; misses cost nothing. Every one of those choices 
 ## Validated against
 
 `python -m rich_eaten_brackets` over the trees checked out on the machine this was written on
-(`benchmarks/brackets_sweep_2026-12-09c.json` holds what `benchmarks/sweep_real.py` measured; every
-row carries the counts, the sink breakdown and a `provenance` field saying whether it is a git clone
-and at which commit, because a row from a stale clone is not a claim about today's upstream. The
-`@ \`sha\`` rows are fresh default-branch tarballs pulled and pinned for this run):
+(`benchmarks/brackets_sweep_2026-12-09d.json` holds what `benchmarks/sweep_real.py` measured across
+these 26 trees and 41,303 files; every row carries the counts, the sink breakdown and a `provenance`
+field saying whether it is a git clone and at which commit, because a row from a stale clone is not a
+claim about today's upstream. The `@ \`sha\`` rows are fresh default-branch tarballs pulled and pinned
+for a run):
 
 | tree | files scanned | lost | crash | wrapped |
 | --- | --- | --- | --- | --- |
 | mcp-agent (lastmile-ai) @ `f62d84935081` (upstream tip, re-pulled) | 596 | 25 | 1 | 4 |
+| airflow (apache) @ `d1214a5624ab` (tip, 47.9k stars) | 8066 | 0 | 0 | 6 |
+| litellm (BerriAI) @ `2943139cd71a` (tip, 64.8k stars) | 10165 | 0 | 0 | 0 |
+| localstack @ `8b9a79f05846` (tip, 65.1k stars) | 884 | 0 | 0 | 3 |
+| snakemake @ `459b40235b50` (tip) | 233 | 0 | 0 | 0 |
 | deepeval (confident-ai) | 2132 | 1 | 0 | 23 |
 | crewai (clone @ `21f25b5ba`, 2026-10-25) | 1451 | 2 | 0 | 17 |
 | crewai devtools cli.py @ `f754383446` (blob read back from upstream) | 1 | 2 | 0 | 2 |
@@ -182,9 +205,19 @@ The mcp-agent row is the one tree re-measured from upstream instead of trusted f
 user-facing path. The REPL help that `mcp agent chat` prints is
 `/tools [server], /resources [server], /prompt <name> [args-json], /history [clear]`, and every
 argument placeholder in it is deleted before the user reads it: `/tools , /resources , /prompt <name> , /history `.
-The same repo's `examples/basic/streaming_demo/main.py:154` prints `" [/I]"` as an end-of-iteration
-marker, which is a closing tag Rich cannot match, so the demo raises `MarkupError` where it meant to
-print two characters.
+The same repo's streaming demo marks each iteration with a pair: `examples/basic/streaming_demo/main.py`
+prints `" [I]"` when an iteration starts (line 152) and `" [/I]"` when it ends (line 154). Uppercase is
+the reason that looks safe, and uppercase is only half the rule -- the first-character class is
+lowercase-only, so `[I]` prints as written, but `/` is in that class whatever follows it, so the closer
+is a real closing tag with nothing open. Both lines were reproduced against an installed Rich: the
+first prints ` [I]`, the second raises
+`MarkupError: closing tag '[/I]' at position 1 doesn't match any open tag`, so the demo dies halfway
+through the stream it was demonstrating. The 25 `lost` tags in that tree are four names, every one of
+them a placeholder or a prefix -- 12 × `[server]`, 8 × `[client]`, 3 × `[args-json]`, 2 × `[clear]`,
+across 8 files -- and ` Server does not support logging/setLevel` is typical: the bracketed word that
+told the reader which side of the connection spoke is simply not there. Both were reproduced against an
+installed Rich and reported in
+[lastmile-ai/mcp-agent#856](https://github.com/lastmile-ai/mcp-agent/issues/856).
 
 The zeros are the point of the negative rows: a project that does not print through Rich reports
 nothing, so the report can be added to CI without a wall of noise. The PraisonAI row is the defect
@@ -254,7 +287,7 @@ inventing them. It never edits a file, and it exits 1 when it finds one, so it c
 ## Tests
 
 ```bash
-python -m pytest                 # 113 passed, no install step needed
+python -m pytest                 # 117 passed, no install step needed
 ```
 
 `pyproject.toml` sets `pythonpath = ["src"]` for pytest, so that command works on a fresh clone.

@@ -65,3 +65,7 @@ log.print("[/bold] nothing reached the screen")                 #! crash
 
 # ------------------------------------------------------------------- the folding difference
 print("this message is longer than eighty characters so a redirected copy of it is re-folded")  #! wrapped
+
+
+# --------------------------------------------------- a tag that opens the block on the next line
+print("[blue]\nthe rule under it is blue, nothing is lost")    #! none  (block: markup, not a key)

@@ -12,7 +12,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), os.p
 from rich_eaten_brackets.scan import python_files, scan_file  # noqa: E402
 
 TREES = {
-    "mcp-agent (lastmile-ai, snapshot)": "D:/githubPR&Project/work/scratch/sweep9/mcp-agent-main",
+    "mcp-agent (lastmile-ai) @ f62d84935081":
+        "D:/githubPR&Project/work/scratch/mcpverify/lastmile-ai-mcp-agent-f62d849",
     "opentelemetry-python": "D:/githubPR&Project/work/scratch/sweep9/opentelemetry-python-main",
     "kombu (celery)": "D:/githubPR&Project/work/scratch/sweep9/kombu-main",
     "botocore 1.44.20": "D:/githubPR&Project/work/scratch/sweep9/botocore-1.44.20",
@@ -41,10 +42,20 @@ TREES = {
         "D:/githubPR&Project/work/scratch/sweep10/base_legacy",
     "PraisonAI main @ f11a4e58 (after #7185/#7187/#7196/#7197)":
         "D:/githubPR&Project/work/scratch/pmain2/MervinPraison-PraisonAI-f11a4e5",
+    # Active infra tips, pulled for the 0.2.1 rule change: the trees a maintainer could be working
+    # in today, so a false positive here would be a false positive someone would actually see.
+    "airflow (apache) @ d1214a5624ab":
+        "D:/githubPR&Project/work/scratch/sweep11/airflow/apache-airflow-d1214a5",
+    "litellm (BerriAI) @ 2943139cd71a":
+        "D:/githubPR&Project/work/scratch/sweep11/litellm/BerriAI-litellm-2943139",
+    "snakemake @ 459b40235b50":
+        "D:/githubPR&Project/work/scratch/sweep11/snakemake/snakemake-snakemake-459b402",
+    "localstack @ 8b9a79f0584": "D:/githubPR&Project/work/scratch/sweep11/localstack/localstack-localstack-8b9a79f",
 }
 
 # The commit each tarball snapshot came from, so a row is a claim about a sha and not about "HEAD".
 TIPS = {
+    "mcp-agent (lastmile-ai) @ f62d84935081": "f62d84935081",
     "pdm (pdm-project)": "28a968968606",
     "prefect (PrefectHQ)": "a43c2c9be574",
     "autogen (microsoft)": "8390985108cb",
@@ -56,14 +67,23 @@ TIPS = {
     "NeMo (NVIDIA)": "013866a26c11",
     "PraisonAI cli/legacy @ be03b2ce (base of #7185)": "be03b2cef01c",
     "PraisonAI main @ f11a4e58 (after #7185/#7187/#7196/#7197)": "f11a4e58c4a0",
+    "airflow (apache) @ d1214a5624ab": "d1214a5624ab",
+    "litellm (BerriAI) @ 2943139cd71a": "2943139cd71a",
+    "snakemake @ 459b40235b50": "459b40235b50",
+    "localstack @ 8b9a79f0584": "8b9a79f05846",
 }
 
 NOTES = {
     "OpenHands (All-Hands-AI)": "the default branch is TypeScript now (18 .py files left), so this "
         "row says nothing about Rich usage; kept to record what was measured rather than dropped",
-    "mcp-agent (lastmile-ai, snapshot)": "zipball of the default branch fetched for this sweep; "
-        "lastmile-ai/mcp-agent has had no release activity since 2026-01-25, so re-check before "
-        "acting on the row",
+    "mcp-agent (lastmile-ai) @ f62d84935081": "default-branch tarball re-pulled at the upstream tip "
+        "(this row replaces an older sweep9 snapshot, which was stale); lastmile-ai/mcp-agent has had "
+        "no release activity since 2026-01-25, so re-check before acting on it",
+    "airflow (apache) @ d1214a5624ab": "the tree that found the 0.2.1 rule: airflow-e2e-tests prints "
+        "`[blue]` on its own line above the rule it styles, which an earlier build reported as a lost "
+        "tag; 0 lost now, and the row is pinned to the main tip pulled the same day",
+    "localstack @ 8b9a79f0584": "pulled from the default branch; localstack/main has not moved since "
+        "2026-03-23, so this snapshot is the current upstream tip rather than a stale clone",
     "crewai devtools cli.py @ f754383446": "single blob read back from upstream main by sha "
         "(5b7fbd46dd07f3bd49d874c2d847dd4031b2d709); reported in crewAIInc/crewAI#10351, PR #10352 "
         "closed unmerged on 2026-12-08 (maintainer: devtools is not used by the general public)",

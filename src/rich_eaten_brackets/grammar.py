@@ -103,11 +103,12 @@ def classify(markup, vocabulary=frozenset()):
         pieces of evidence count, all of them from the code rather than from a guess about the
         name: this literal closes the run (``[/name]``, or the ``[/]`` shorthand, after the tag),
         the file closes ``name`` as a pair somewhere else (``vocabulary``), or the tag **opens**
-        the message with its text glued to it and Rich parses the name as a style -- the leading
-        ``[bold red]Failed to …`` shape, where the style runs to the end of the line. ``unclosed``
-        marks that last case, the one where a reader might have wanted a closer. A tag set off
-        from its text by a space (``[c] Continue anyway``) is not that shape: it is the key the
-        user is being told to press, so losing it is the defect.
+        the message and Rich parses the name as a style -- either with its text glued to it (the
+        leading ``[bold red]Failed to …`` shape, where the style runs to the end of the line) or on
+        its own line, styling the block below it (``[blue]\n====``). ``unclosed``
+        marks those last two cases, the ones where a reader might have wanted a closer. A tag set off
+        from its text by a space or a tab (``[c] Continue anyway``) is not either shape: it is the
+        key the user is being told to press, so losing it is the defect.
     ``escaped``
         Already backslash-escaped, prints literally.
     ``lost``
@@ -135,8 +136,11 @@ def classify(markup, vocabulary=frozenset()):
         # reader is asked to press is set off by a space (`[c] Continue anyway`) -- and in that
         # second shape the letter is exactly the word the reader needed.
         leading = not markup[:span[0]].strip()
-        glued = not markup[span[1]:span[1] + 1].isspace()
-        if closed or (leading and glued and parses_as_style(name)):
+        # A style run continues from its tag: the text is glued to it (``[bold red]Failed to evict``)
+        # or the tag opens a block on the next line (``[blue]\n====``). Only a space sets a tag off
+        # from its text, and that is the shape of a key the reader is being told to press.
+        after = markup[span[1]:span[1] + 1]
+        if closed or (leading and after not in (" ", "\t") and parses_as_style(name)):
             verdicts.append({"span": span, "name": name, "escaped": False, "state": "styled",
                              "unclosed": not closed})
             continue

@@ -47,7 +47,11 @@ TREES = [
     ("poetry (python-poetry) @ 3e3f1827b91d", ROOT + "/sweep10/xpoetry", "3e3f1827b91d"),
     ("modelscope @ d5e038e15ac9", ROOT + "/sweep10/xmodelscope", "d5e038e15ac9"),
     ("NeMo (NVIDIA) @ 013866a26c11", ROOT + "/sweep10/xNeMo", "013866a26c11"),
-    ("mcp-agent (lastmile-ai, snapshot)", ROOT + "/sweep9/mcp-agent-main", None),
+    ("mcp-agent (lastmile-ai) @ f62d84935081", ROOT + "/mcpverify/lastmile-ai-mcp-agent-f62d849",
+     "f62d84935081"),
+    # Included because this is the tree that found the block rule: one tag, styled by the shape and
+    # by nothing else, so the audit has to show it demoted with `unacceptable` still at zero.
+    ("airflow (apache) @ d1214a5624ab", ROOT + "/sweep11/airflow/apache-airflow-d1214a5", "d1214a5624ab"),
     ("PraisonAI cli/legacy @ be03b2cef01c (base of #7185)", ROOT + "/sweep10/base_legacy", "be03b2cef01c"),
     ("PraisonAI legacy CLI file", ROOT + "/praison_final", None),
 ]
@@ -57,7 +61,7 @@ WORDS = re.compile(r"[A-Za-z]{2,}")
 # Which rule removed a tag, in the order the rules were added.
 CLOSED = "closes its own run"
 VOCAB = "the file pairs this name"
-GLUED = "leading tag glued to its text"
+GLUED = "leading tag opening the run it styles"
 
 
 def consumed(markup):
@@ -77,8 +81,10 @@ def step_for(markup, span, name, vocabulary):
     if name in vocabulary:
         return VOCAB
     leading = not markup[:span[0]].strip()
-    glued = not markup[span[1]:span[1] + 1].isspace()
-    if leading and glued and grammar.parses_as_style(name):
+    # The shipped rule keeps only a space or a tab between a tag and its text: glued text and a
+    # block heading are both styling, so this reconstruction has to agree with `grammar.classify`.
+    opens = markup[span[1]:span[1] + 1] not in (" ", "\t")
+    if leading and opens and grammar.parses_as_style(name):
         return GLUED
     return None
 

@@ -178,7 +178,22 @@ def test_a_leading_style_tag_needs_no_closer_to_be_markup(tmp_path):
     # ... and a leading tag set off by a space is a key the menu asks for, not a style run
     (tmp_path / "z.py").write_text("from rich import print\nprint('  [c] Continue anyway')",
                                    encoding="utf-8")
-    assert [f["token"] for f in scan_file(str(tmp_path / "z.py"))] == ["[c]"]
+    found = scan_file(str(tmp_path / "z.py"))
+    assert [f["token"] for f in found] == ["[c]"]
+    # the explanation has to match the name: `c` parses as a style, so only the space condemns it
+    assert "a space stands between it and its text" in found[0]["why"]
+    # a tab sets a tag off just as much as a space does
+    (tmp_path / "t.py").write_text("from rich import print\nprint('  [c]\tContinue anyway')",
+                                   encoding="utf-8")
+    assert [f["token"] for f in scan_file(str(tmp_path / "t.py"))] == ["[c]"]
+    # a tag on its own line styles the block under it (airflow's e2e rule) -- not a finding
+    (tmp_path / "w.py").write_text('from rich import print\nprint("[blue]\\n==== rule ====")',
+                                   encoding="utf-8")
+    assert scan_file(str(tmp_path / "w.py")) == []
+    # and a name Rich cannot parse is explained by that, not by a space that isn't there
+    (tmp_path / "v.py").write_text("from rich import print\nprint('visit the [brenda] page')",
+                                   encoding="utf-8")
+    assert "parses as no style" in scan_file(str(tmp_path / "v.py"))[0]["why"]
 
 
 def test_a_name_the_file_pairs_elsewhere_is_its_own_vocabulary(tmp_path):

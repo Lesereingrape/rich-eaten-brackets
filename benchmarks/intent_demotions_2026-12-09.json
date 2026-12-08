@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-08T20:01:32Z",
+ "generated": "2026-12-08T20:33:22Z",
  "note": "v1/prev/now are per-tag counts over one population: the literals a markup sink prints, minus any tag whose span touches an f-string hole (counted in hole_masked), which the CLI declines too. now_findings is the CLI count that brackets_sweep_*.json and the README table report, and now_tags equals it in every row. v1 = demoted + now + unexplained, asserted per tree; 'unexplained' would mean this reconstruction disagreed with the shipped scanner. 'demoted' lists every v1 tag today's rule calls styling, with the evidence and the words outside the tags the reader still needs -- 'unacceptable' is that second check's failure count, and it is zero everywhere.",
  "trees": [
   {
@@ -50,7 +50,7 @@
      "line": 172,
      "sink": "console.print",
      "token": "[bold red]",
-     "evidence": "leading tag glued to its text",
+     "evidence": "leading tag opening the run it styles",
      "words_missing": [],
      "source": "console.print(f\"[bold red]Failed to evict pod: {e}\")"
     },
@@ -59,7 +59,7 @@
      "line": 169,
      "sink": "console.print",
      "token": "[bold green]",
-     "evidence": "leading tag glued to its text",
+     "evidence": "leading tag opening the run it styles",
      "words_missing": [],
      "source": "console.print(f\"[bold green]Pod {pod_name} evicted successfully\")"
     },
@@ -430,8 +430,8 @@
    "unacceptable": 0
   },
   {
-   "sha": null,
-   "tree": "mcp-agent (lastmile-ai, snapshot)",
+   "sha": "f62d84935081",
+   "tree": "mcp-agent (lastmile-ai) @ f62d84935081",
    "files": 596,
    "v1_tags": 430,
    "prev_tags": 25,
@@ -4084,6 +4084,1361 @@
      "evidence": "closes its own run",
      "words_missing": [],
      "source": "console.print(\"\\n[bold cyan]🚀 Deep Orchestrator Example[/bold cyan]\")"
+    }
+   ],
+   "unacceptable": 0
+  },
+  {
+   "sha": "d1214a5624ab",
+   "tree": "airflow (apache) @ d1214a5624ab",
+   "files": 8066,
+   "v1_tags": 149,
+   "prev_tags": 81,
+   "now_tags": 0,
+   "now_findings": 0,
+   "hole_masked": 0,
+   "unexplained": 0,
+   "demoted": [
+    {
+     "path": "airflow-core/docs/img/diagram_auth_manager_airflow_architecture.py",
+     "line": 49,
+     "sink": "console.print",
+     "token": "[bright_blue]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print(f\"[bright_blue]Generating architecture image {image_file}\")"
+    },
+    {
+     "path": "airflow-core/docs/img/diagram_auth_manager_airflow_architecture.py",
+     "line": 82,
+     "sink": "console.print",
+     "token": "[green]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print(f\"[green]Generating architecture image {image_file}\")"
+    },
+    {
+     "path": "airflow-core/docs/img/diagram_basic_airflow_architecture.py",
+     "line": 59,
+     "sink": "console.print",
+     "token": "[bright_blue]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print(f\"[bright_blue]Generating architecture image {image_file}\")"
+    },
+    {
+     "path": "airflow-core/docs/img/diagram_basic_airflow_architecture.py",
+     "line": 101,
+     "sink": "console.print",
+     "token": "[green]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print(f\"[green]Generating architecture image {image_file}\")"
+    },
+    {
+     "path": "airflow-core/docs/img/diagram_dag_processor_airflow_architecture.py",
+     "line": 57,
+     "sink": "console.print",
+     "token": "[bright_blue]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print(f\"[bright_blue]Generating architecture image {dag_processor_architecture_image_file}\")"
+    },
+    {
+     "path": "airflow-core/docs/img/diagram_dag_processor_airflow_architecture.py",
+     "line": 121,
+     "sink": "console.print",
+     "token": "[green]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print(f\"[green]Generating architecture image {dag_processor_architecture_image_file}\")"
+    },
+    {
+     "path": "airflow-core/docs/img/diagram_distributed_airflow_architecture.py",
+     "line": 58,
+     "sink": "console.print",
+     "token": "[bright_blue]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print(f\"[bright_blue]Generating architecture image {image_file}\")"
+    },
+    {
+     "path": "airflow-core/docs/img/diagram_distributed_airflow_architecture.py",
+     "line": 124,
+     "sink": "console.print",
+     "token": "[green]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print(f\"[green]Generating architecture image {image_file}\")"
+    },
+    {
+     "path": "airflow-core/docs/img/diagram_multi_team_airflow_architecture.py",
+     "line": 58,
+     "sink": "console.print",
+     "token": "[bright_blue]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print(f\"[bright_blue]Generating architecture image {dag_processor_architecture_image_file}\")"
+    },
+    {
+     "path": "airflow-core/docs/img/diagram_multi_team_airflow_architecture.py",
+     "line": 235,
+     "sink": "console.print",
+     "token": "[green]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print(f\"[green]Generating architecture image {dag_processor_architecture_image_file}\")"
+    },
+    {
+     "path": "airflow-core/docs/img/diagram_task_execution_architecture.py",
+     "line": 91,
+     "sink": "console.print",
+     "token": "[bright_blue]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print(f\"[bright_blue]Generating architecture image {image_file}\")"
+    },
+    {
+     "path": "airflow-core/docs/img/diagram_task_execution_architecture.py",
+     "line": 150,
+     "sink": "console.print",
+     "token": "[green]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print(f\"[green]Generated architecture image {image_file}\")"
+    },
+    {
+     "path": "airflow-core/src/airflow/cli/commands/dag_command.py",
+     "line": 565,
+     "sink": "rich_print",
+     "token": "[red]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "rich_print("
+    },
+    {
+     "path": "airflow-core/src/airflow/cli/commands/dag_command.py",
+     "line": 565,
+     "sink": "rich_print",
+     "token": "[bold]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich_print("
+    },
+    {
+     "path": "airflow-core/src/airflow/cli/commands/dag_command.py",
+     "line": 609,
+     "sink": "rich_print",
+     "token": "[red]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "rich_print("
+    },
+    {
+     "path": "airflow-core/src/airflow/cli/commands/dag_command.py",
+     "line": 609,
+     "sink": "rich_print",
+     "token": "[bold]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich_print("
+    },
+    {
+     "path": "airflow-core/src/airflow/cli/commands/provider_command.py",
+     "line": 275,
+     "sink": "rich.print",
+     "token": "[green]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "rich.print(\"[green]All ok. Providers Manager was not initialized during the CLI parsing.\")"
+    },
+    {
+     "path": "airflow-core/src/airflow/cli/commands/provider_command.py",
+     "line": 267,
+     "sink": "rich.print",
+     "token": "[yellow]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "rich.print("
+    },
+    {
+     "path": "airflow-core/src/airflow/cli/commands/provider_command.py",
+     "line": 263,
+     "sink": "rich.print",
+     "token": "[red]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "rich.print("
+    },
+    {
+     "path": "airflow-core/tests/unit/cli/commands/_common_cli_classes.py",
+     "line": 66,
+     "sink": "console.print",
+     "token": "[yellow]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print(\"[yellow]Forcefully killing all uvicorn processes\")"
+    },
+    {
+     "path": "airflow-core/tests/unit/cli/commands/_common_cli_classes.py",
+     "line": 61,
+     "sink": "console.print",
+     "token": "[yellow]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print(f\"[yellow]Forcefully killing {self.main_process_regexp} processes\")"
+    },
+    {
+     "path": "airflow-core/tests/unit/cli/commands/_common_cli_classes.py",
+     "line": 59,
+     "sink": "console.print",
+     "token": "[blue]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print(\"[blue]Here list of processes ends\")"
+    },
+    {
+     "path": "airflow-core/tests/unit/cli/commands/_common_cli_classes.py",
+     "line": 55,
+     "sink": "console.print",
+     "token": "[blue]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print(\"[blue]Some processes are still running\")"
+    },
+    {
+     "path": "airflow-core/tests/unit/cli/commands/_common_cli_classes.py",
+     "line": 89,
+     "sink": "console.print",
+     "token": "[blue]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print(f\"[blue]Removing pidfile{pidfile_internal_api}\")"
+    },
+    {
+     "path": "airflow-core/tests/unit/cli/commands/_common_cli_classes.py",
+     "line": 92,
+     "sink": "console.print",
+     "token": "[blue]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print(f\"[blue]Removing pidfile{pidfile_monitor}\")"
+    },
+    {
+     "path": "airflow-ctl/docs/images/diagrams/airflowctl_api_network_architecture_diagram.py",
+     "line": 44,
+     "sink": "console.print",
+     "token": "[bright_blue]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print(f\"[bright_blue]Generating network diagram {image_file}\")"
+    },
+    {
+     "path": "airflow-ctl/docs/images/diagrams/airflowctl_api_network_architecture_diagram.py",
+     "line": 82,
+     "sink": "console.print",
+     "token": "[green]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print(f\"[green]Generated network diagram {image_file}\")"
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/cli_config.py",
+     "line": 80,
+     "sink": "rich.print",
+     "token": "[yellow]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich.print("
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/cli_config.py",
+     "line": 89,
+     "sink": "rich.print",
+     "token": "[yellow]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich.print("
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/cli_config.py",
+     "line": 162,
+     "sink": "rich.print",
+     "token": "[red]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich.print(f\"[red]{message}[/red]\", file=sys.stderr)"
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/cli_config.py",
+     "line": 137,
+     "sink": "rich.print",
+     "token": "[red]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich.print("
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/cli_config.py",
+     "line": 135,
+     "sink": "rich.print",
+     "token": "[red]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich.print(f\"[red]Server response error: {escape(str(e))}[/red]\", file=sys.stderr)"
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/cli_config.py",
+     "line": 123,
+     "sink": "rich.print",
+     "token": "[red]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich.print("
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/cli_config.py",
+     "line": 114,
+     "sink": "rich.print",
+     "token": "[red]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich.print("
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/cli_config.py",
+     "line": 112,
+     "sink": "rich.print",
+     "token": "[red]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich.print(f\"[red]Request timeout error: {escape(str(e))}[/red]\", file=sys.stderr)"
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/cli_config.py",
+     "line": 104,
+     "sink": "rich.print",
+     "token": "[red]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich.print("
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/cli_config.py",
+     "line": 102,
+     "sink": "rich.print",
+     "token": "[red]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich.print(f\"[red]Remote protocol error: {escape(str(e))}[/red]\", file=sys.stderr)"
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/commands/auth_command.py",
+     "line": 57,
+     "sink": "rich.print",
+     "token": "[red]",
+     "evidence": "the file pairs this name",
+     "words_missing": [],
+     "source": "rich.print(\"[red]--no-browser and --timeout can only be used with --sso.\", file=sys.stderr)"
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/commands/auth_command.py",
+     "line": 127,
+     "sink": "Console().print",
+     "token": "[yellow]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "Console(stderr=True).print("
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/commands/auth_command.py",
+     "line": 107,
+     "sink": "rich.print",
+     "token": "[red]",
+     "evidence": "the file pairs this name",
+     "words_missing": [],
+     "source": "rich.print(f\"[red]Login failed: {escape(str(e))}\", file=sys.stderr)"
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/commands/auth_command.py",
+     "line": 100,
+     "sink": "rich.print",
+     "token": "[red]",
+     "evidence": "the file pairs this name",
+     "words_missing": [],
+     "source": "rich.print("
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/commands/auth_command.py",
+     "line": 144,
+     "sink": "rich.print",
+     "token": "[blue]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich.print(f\"[blue]Credentials for[/blue] [bold]{args.env}[/bold] [blue]({api_url})[/blue]\")"
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/commands/auth_command.py",
+     "line": 144,
+     "sink": "rich.print",
+     "token": "[bold]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich.print(f\"[blue]Credentials for[/blue] [bold]{args.env}[/bold] [blue]({api_url})[/blue]\")"
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/commands/auth_command.py",
+     "line": 144,
+     "sink": "rich.print",
+     "token": "[blue]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich.print(f\"[blue]Credentials for[/blue] [bold]{args.env}[/bold] [blue]({api_url})[/blue]\")"
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/commands/auth_command.py",
+     "line": 138,
+     "sink": "rich.print",
+     "token": "[green]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich.print("
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/commands/auth_command.py",
+     "line": 138,
+     "sink": "rich.print",
+     "token": "[blue]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich.print("
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/commands/auth_command.py",
+     "line": 138,
+     "sink": "rich.print",
+     "token": "[blue]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich.print("
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/commands/auth_command.py",
+     "line": 138,
+     "sink": "rich.print",
+     "token": "[blue]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich.print("
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/commands/auth_command.py",
+     "line": 137,
+     "sink": "rich.print",
+     "token": "[red]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich.print(\"[red]No credentials provided.[/red]\")"
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/commands/auth_command.py",
+     "line": 175,
+     "sink": "rich.print",
+     "token": "[red]",
+     "evidence": "the file pairs this name",
+     "words_missing": [],
+     "source": "rich.print(f\"[red]Login failed: {escape(str(e))}\")"
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/commands/auth_command.py",
+     "line": 153,
+     "sink": "rich.print",
+     "token": "[red]",
+     "evidence": "the file pairs this name",
+     "words_missing": [],
+     "source": "rich.print(\"[red]The --skip-keyring is not compatible with username and password login.\")"
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/commands/auth_command.py",
+     "line": 181,
+     "sink": "rich.print",
+     "token": "[green]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich.print("
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/commands/auth_command.py",
+     "line": 181,
+     "sink": "rich.print",
+     "token": "[blue]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich.print("
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/commands/auth_command.py",
+     "line": 181,
+     "sink": "rich.print",
+     "token": "[blue]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich.print("
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/commands/auth_command.py",
+     "line": 181,
+     "sink": "rich.print",
+     "token": "[blue]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich.print("
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/commands/auth_command.py",
+     "line": 180,
+     "sink": "rich.print",
+     "token": "[red]",
+     "evidence": "the file pairs this name",
+     "words_missing": [],
+     "source": "rich.print(\"[red]No token found.\")"
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/commands/auth_command.py",
+     "line": 209,
+     "sink": "rich.print",
+     "token": "[red]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich.print(f\"[red]Token generation failed: {escape(str(e))}[/red]\", file=sys.stderr)"
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/commands/auth_command.py",
+     "line": 204,
+     "sink": "rich.print",
+     "token": "[red]",
+     "evidence": "the file pairs this name",
+     "words_missing": [],
+     "source": "rich.print(\"[red]--sso is not compatible with --username or --password.\", file=sys.stderr)"
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/commands/auth_command.py",
+     "line": 221,
+     "sink": "rich.print",
+     "token": "[green]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich.print("
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/commands/auth_command.py",
+     "line": 221,
+     "sink": "rich.print",
+     "token": "[blue]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich.print("
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/commands/auth_command.py",
+     "line": 220,
+     "sink": "rich.print",
+     "token": "[red]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich.print(\"[red]No username provided.[/red]\", file=sys.stderr)"
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/commands/auth_command.py",
+     "line": 237,
+     "sink": "rich.print",
+     "token": "[green]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich.print("
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/commands/auth_command.py",
+     "line": 237,
+     "sink": "rich.print",
+     "token": "[blue]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich.print("
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/commands/auth_command.py",
+     "line": 236,
+     "sink": "rich.print",
+     "token": "[red]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich.print(\"[red]No password provided.[/red]\", file=sys.stderr)"
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/commands/auth_command.py",
+     "line": 251,
+     "sink": "rich.print",
+     "token": "[red]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich.print(f\"[red]Token generation failed: {escape(str(e))}[/red]\", file=sys.stderr)"
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/commands/auth_command.py",
+     "line": 262,
+     "sink": "rich.print",
+     "token": "[yellow]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich.print(f\"[yellow]No AIRFLOW_HOME directory found at {airflow_home}[/yellow]\")"
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/commands/auth_command.py",
+     "line": 332,
+     "sink": "rich.print",
+     "token": "[yellow]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich.print(f\"[yellow]No environments found in {airflow_home}[/yellow]\")"
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/commands/config_command.py",
+     "line": 842,
+     "sink": "rich.print",
+     "token": "[red]",
+     "evidence": "the file pairs this name",
+     "words_missing": [],
+     "source": "rich.print(f\"[red]Lint configs failed: {escape(str(e))}\")"
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/commands/config_command.py",
+     "line": 839,
+     "sink": "rich.print",
+     "token": "[green]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich.print(\"[green]No issues found in your airflow.cfg. It is ready for Airflow 3![/green]\")"
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/commands/config_command.py",
+     "line": 837,
+     "sink": "rich.print",
+     "token": "[red]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich.print(\"\\n[red]Please update your configuration file accordingly.[/red]\")"
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/commands/config_command.py",
+     "line": 836,
+     "sink": "rich.print",
+     "token": "[green]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich.print(f\"Ignored options: [green]{', '.join(ignore_options)}[/green]\")"
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/commands/config_command.py",
+     "line": 835,
+     "sink": "rich.print",
+     "token": "[green]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich.print(f\"Ignored sections: [green]{', '.join(ignore_sections)}[/green]\")"
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/commands/config_command.py",
+     "line": 834,
+     "sink": "rich.print",
+     "token": "[blue]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich.print(\"\\n[blue]Detailed Information:[/blue]\")"
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/commands/config_command.py",
+     "line": 832,
+     "sink": "rich.print",
+     "token": "[yellow]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich.print(f\"  - [yellow]{issue}[/yellow]\")"
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/commands/config_command.py",
+     "line": 830,
+     "sink": "rich.print",
+     "token": "[red]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich.print(\"[red]Found issues in your airflow.cfg:[/red]\")"
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/commands/connection_command.py",
+     "line": 99,
+     "sink": "rich.print",
+     "token": "[red]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich.print(f\"[red]Failed to import connections: {escape(str(e))}[/red]\")"
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/commands/connection_command.py",
+     "line": 97,
+     "sink": "rich.print",
+     "token": "[green]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich.print(f\"[green]Successfully imported {response.create.success} connection(s)[/green]\")"
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/commands/connection_command.py",
+     "line": 95,
+     "sink": "rich.print",
+     "token": "[red]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich.print(f\"[red]Failed to import connections: {escape(str(response.create.errors))}[/red]\")"
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/commands/dag_command.py",
+     "line": 59,
+     "sink": "rich.print",
+     "token": "[red]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich.print("
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/commands/dag_command.py",
+     "line": 67,
+     "sink": "rich.print",
+     "token": "[green]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich.print(f\"[green]Dag {operation} successful {dag_id}[/green]\", file=sys.stderr)"
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/commands/dag_command.py",
+     "line": 68,
+     "sink": "rich.print",
+     "token": "[green]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich.print(\"[green]Further Dag details:[/green]\", file=sys.stderr)"
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/commands/dag_command.py",
+     "line": 123,
+     "sink": "rich.print",
+     "token": "[red]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich.print(f\"[red]Error retrieving Dag {escape(args.dag_id)}: {escape(str(e))}[/red]\")"
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/commands/dag_command.py",
+     "line": 130,
+     "sink": "rich.print",
+     "token": "[yellow]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich.print(f\"[yellow]No upcoming run scheduled for Dag {args.dag_id}.[/yellow]\")"
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/commands/dag_command.py",
+     "line": 244,
+     "sink": "rich.print",
+     "token": "[yellow]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich.print(f\"[yellow]Dag:[/yellow] {dag_id}\")"
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/commands/dag_command.py",
+     "line": 245,
+     "sink": "rich.print",
+     "token": "[yellow]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich.print(f\"[yellow]Dag runs to clear:[/yellow] {len(dag_runs)}\")"
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/commands/dag_command.py",
+     "line": 278,
+     "sink": "rich.print",
+     "token": "[yellow]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich.print(f\"[yellow]No matching Dag runs found for {args.dag_id}.[/yellow]\")"
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/commands/dag_command.py",
+     "line": 284,
+     "sink": "rich.print",
+     "token": "[yellow]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich.print(\"[yellow]Cancelled.[/yellow]\")"
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/commands/dag_command.py",
+     "line": 302,
+     "sink": "rich.print",
+     "token": "[green]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich.print("
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/commands/task_command.py",
+     "line": 102,
+     "sink": "rich.print",
+     "token": "[red]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich.print("
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/commands/task_command.py",
+     "line": 126,
+     "sink": "rich.print",
+     "token": "[red]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich.print("
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/commands/task_command.py",
+     "line": 155,
+     "sink": "rich.print",
+     "token": "[red]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich.print("
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/commands/task_command.py",
+     "line": 180,
+     "sink": "rich.print",
+     "token": "[red]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich.print("
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/commands/variable_command.py",
+     "line": 39,
+     "sink": "Console().print",
+     "token": "[red]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "Console().print(f\"[red]{message}: {escape(file_path)}[/red]\", soft_wrap=True)"
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/commands/variable_command.py",
+     "line": 70,
+     "sink": "Console().print",
+     "token": "[red]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "Console().print("
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/commands/variable_command.py",
+     "line": 87,
+     "sink": "rich.print",
+     "token": "[red]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich.print(f\"[red]Import failed! errors: {escape(str(result.create.errors))}[/red]\")"
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/commands/variable_command.py",
+     "line": 90,
+     "sink": "rich.print",
+     "token": "[green]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich.print(f\"[green]Import successful! success: {escape(str(result.create.success))}[/green]\")"
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/utils/browser_login.py",
+     "line": 176,
+     "sink": "Console().print",
+     "token": "[blue]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "Console(stderr=True, soft_wrap=True).print("
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/utils/dag_run.py",
+     "line": 38,
+     "sink": "rich.print",
+     "token": "[red]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich.print(\"[red]Provide either run_id or --logical-date, but not both[/red]\")"
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/utils/dag_run.py",
+     "line": 49,
+     "sink": "rich.print",
+     "token": "[red]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich.print(f\"[red]Dag run {escape(repr(run_id))} of Dag {escape(repr(dag_id))} not found[/red]\")"
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/utils/dag_run.py",
+     "line": 58,
+     "sink": "rich.print",
+     "token": "[red]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich.print(f\"[red]Invalid --logical-date: {escape(repr(value))}[/red]\")"
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/utils/dag_run.py",
+     "line": 61,
+     "sink": "rich.print",
+     "token": "[red]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich.print(\"[red]--logical-date must include a timezone offset[/red]\")"
+    },
+    {
+     "path": "airflow-ctl/src/airflowctl/ctl/utils/dag_run.py",
+     "line": 78,
+     "sink": "rich.print",
+     "token": "[red]",
+     "evidence": "closes its own run",
+     "words_missing": [],
+     "source": "rich.print("
+    },
+    {
+     "path": "airflow-e2e-tests/tests/airflow_e2e_tests/conftest.py",
+     "line": 415,
+     "sink": "console.print",
+     "token": "[red]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print(f\"[red]Bundle build failed in {workdir}:\")"
+    },
+    {
+     "path": "airflow-e2e-tests/tests/airflow_e2e_tests/conftest.py",
+     "line": 418,
+     "sink": "console.print",
+     "token": "[yellow]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print(f\"[yellow]Bundle build finished in {workdir}:\")"
+    },
+    {
+     "path": "airflow-e2e-tests/tests/airflow_e2e_tests/conftest.py",
+     "line": 436,
+     "sink": "console.print",
+     "token": "[yellow]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print(f\"[yellow]Building airflow-java-worker image on top of {DOCKER_IMAGE}...\")"
+    },
+    {
+     "path": "airflow-e2e-tests/tests/airflow_e2e_tests/conftest.py",
+     "line": 461,
+     "sink": "console.print",
+     "token": "[yellow]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print(\"[yellow]Publishing Java SDK artifacts to local Maven repository...\")"
+    },
+    {
+     "path": "airflow-e2e-tests/tests/airflow_e2e_tests/conftest.py",
+     "line": 482,
+     "sink": "console.print",
+     "token": "[yellow]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print("
+    },
+    {
+     "path": "airflow-e2e-tests/tests/airflow_e2e_tests/conftest.py",
+     "line": 662,
+     "sink": "console.print",
+     "token": "[yellow]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print(f\"[yellow]{description} ({mode_label})...\")"
+    },
+    {
+     "path": "airflow-e2e-tests/tests/airflow_e2e_tests/conftest.py",
+     "line": 666,
+     "sink": "console.print",
+     "token": "[red]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print(f\"[red]{description} failed:\")"
+    },
+    {
+     "path": "airflow-e2e-tests/tests/airflow_e2e_tests/conftest.py",
+     "line": 869,
+     "sink": "console.print",
+     "token": "[yellow]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print(\"[yellow]Preparing OpenLineage DAGs from the provider system tests...\")"
+    },
+    {
+     "path": "airflow-e2e-tests/tests/airflow_e2e_tests/conftest.py",
+     "line": 888,
+     "sink": "console.print",
+     "token": "[yellow]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print(\"[yellow]Building TypeScript SDK example bundle (host toolchain)...\")"
+    },
+    {
+     "path": "airflow-e2e-tests/tests/airflow_e2e_tests/conftest.py",
+     "line": 903,
+     "sink": "console.print",
+     "token": "[yellow]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print(f\"[yellow]Building TypeScript SDK example bundle ({NODE_IMAGE})...\")"
+    },
+    {
+     "path": "airflow-e2e-tests/tests/airflow_e2e_tests/conftest.py",
+     "line": 1017,
+     "sink": "console.print",
+     "token": "[yellow]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print(\"[yellow]Publishing Java SDK artifacts to local Maven repository...\")"
+    },
+    {
+     "path": "airflow-e2e-tests/tests/airflow_e2e_tests/conftest.py",
+     "line": 1070,
+     "sink": "console.print",
+     "token": "[yellow]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print(f\"[yellow]Using docker compose file: {DOCKER_COMPOSE_PATH}\")"
+    },
+    {
+     "path": "airflow-e2e-tests/tests/airflow_e2e_tests/conftest.py",
+     "line": 1075,
+     "sink": "console.print",
+     "token": "[yellow]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print(f\"[yellow]Creating subfolders:[/ {subfolders}\")"
+    },
+    {
+     "path": "airflow-e2e-tests/tests/airflow_e2e_tests/conftest.py",
+     "line": 1086,
+     "sink": "console.print",
+     "token": "[yellow]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print(f\"[yellow]Copying dags to:[/ {tmp_dir / 'dags'}\")"
+    },
+    {
+     "path": "airflow-e2e-tests/tests/airflow_e2e_tests/conftest.py",
+     "line": 1092,
+     "sink": "console.print",
+     "token": "[yellow]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print(f\"[yellow]Creating .env file :[/ {dot_env_file}\")"
+    },
+    {
+     "path": "airflow-e2e-tests/tests/airflow_e2e_tests/conftest.py",
+     "line": 1160,
+     "sink": "console.print",
+     "token": "[red]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print(\"[red]Failed to start docker compose\")"
+    },
+    {
+     "path": "airflow-e2e-tests/tests/airflow_e2e_tests/conftest.py",
+     "line": 1156,
+     "sink": "console.print",
+     "token": "[yellow]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print(\"[yellow]Creating Kafka topics...\")"
+    },
+    {
+     "path": "airflow-e2e-tests/tests/airflow_e2e_tests/conftest.py",
+     "line": 1144,
+     "sink": "console.print",
+     "token": "[blue]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print(f\"[blue]Spinning up airflow environment using {DOCKER_IMAGE}\")"
+    },
+    {
+     "path": "airflow-e2e-tests/tests/airflow_e2e_tests/conftest.py",
+     "line": 1174,
+     "sink": "console.print",
+     "token": "[yellow]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print("
+    },
+    {
+     "path": "airflow-e2e-tests/tests/airflow_e2e_tests/conftest.py",
+     "line": 1184,
+     "sink": "console.print",
+     "token": "[green]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print(\"[green]Airflow environment is up and running!\")"
+    },
+    {
+     "path": "airflow-e2e-tests/tests/airflow_e2e_tests/conftest.py",
+     "line": 1255,
+     "sink": "console.print",
+     "token": "[blue]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print(f\"[blue]\\n{'=' * 50}\")"
+    },
+    {
+     "path": "airflow-e2e-tests/tests/airflow_e2e_tests/conftest.py",
+     "line": 1256,
+     "sink": "console.print",
+     "token": "[blue]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print(\"[blue]TEST EXECUTION SUMMARY\")"
+    },
+    {
+     "path": "airflow-e2e-tests/tests/airflow_e2e_tests/conftest.py",
+     "line": 1257,
+     "sink": "console.print",
+     "token": "[blue]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print(f\"[blue]{'=' * 50}\")"
+    },
+    {
+     "path": "airflow-e2e-tests/tests/airflow_e2e_tests/conftest.py",
+     "line": 1258,
+     "sink": "console.print",
+     "token": "[blue]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print(f\"[blue]Total Tests: {report['summary']['total_tests']}\")"
+    },
+    {
+     "path": "airflow-e2e-tests/tests/airflow_e2e_tests/conftest.py",
+     "line": 1259,
+     "sink": "console.print",
+     "token": "[blue]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print(f\"[blue]Passed: {report['summary']['passed']}\")"
+    },
+    {
+     "path": "airflow-e2e-tests/tests/airflow_e2e_tests/conftest.py",
+     "line": 1260,
+     "sink": "console.print",
+     "token": "[red]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print(f\"[red]Failed: {report['summary']['failed']}\")"
+    },
+    {
+     "path": "airflow-e2e-tests/tests/airflow_e2e_tests/conftest.py",
+     "line": 1261,
+     "sink": "console.print",
+     "token": "[blue]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print(f\"[blue]Execution Time: {report['summary']['execution_time']:.2f}s\")"
+    },
+    {
+     "path": "airflow-e2e-tests/tests/airflow_e2e_tests/conftest.py",
+     "line": 1262,
+     "sink": "console.print",
+     "token": "[blue]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print(\"[blue]Reports generated: test_report.json\")"
+    },
+    {
+     "path": "airflow-e2e-tests/tests/airflow_e2e_tests/openlineage_tests/harness.py",
+     "line": 156,
+     "sink": "console.print",
+     "token": "[yellow]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print("
+    },
+    {
+     "path": "airflow-e2e-tests/tests/airflow_e2e_tests/openlineage_tests/harness.py",
+     "line": 154,
+     "sink": "console.print",
+     "token": "[green]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print(f\"[green]Dags loaded ({len(dags)} found)\")"
+    },
+    {
+     "path": "airflow-e2e-tests/tests/airflow_e2e_tests/openlineage_tests/harness.py",
+     "line": 164,
+     "sink": "console.print",
+     "token": "[red]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print(f\"[red]Dags not loaded within {timeout}s: {sorted(expected_dag_ids - dags.keys())}\")"
+    },
+    {
+     "path": "airflow-e2e-tests/tests/airflow_e2e_tests/openlineage_tests/harness.py",
+     "line": 185,
+     "sink": "console.print",
+     "token": "[red]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print(f\"[red]Failed to unpause Dag `{dag_id}`: {exc}\")"
+    },
+    {
+     "path": "airflow-e2e-tests/tests/airflow_e2e_tests/openlineage_tests/harness.py",
+     "line": 193,
+     "sink": "console.print",
+     "token": "[red]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print(f\"[red]Failed to trigger Dag `{dag_id}`: {exc}\")"
+    },
+    {
+     "path": "airflow-e2e-tests/tests/airflow_e2e_tests/openlineage_tests/harness.py",
+     "line": 202,
+     "sink": "console.print",
+     "token": "[yellow]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print(f\"[yellow]Could not get the state of `{dag_id}`, checking again: {exc}\")"
+    },
+    {
+     "path": "airflow-e2e-tests/tests/airflow_e2e_tests/openlineage_tests/harness.py",
+     "line": 222,
+     "sink": "console.print",
+     "token": "[blue]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print(f\"[blue]Dag `{dag_id}` finished in state: {dag_run['state']}{duration}\")"
+    },
+    {
+     "path": "airflow-e2e-tests/tests/airflow_e2e_tests/openlineage_tests/harness.py",
+     "line": 227,
+     "sink": "console.print",
+     "token": "[red]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print(f\"[red]Dag `{dag_id}` did not finish within {timeout}s; marking as timed_out.\")"
+    },
+    {
+     "path": "airflow-e2e-tests/tests/airflow_e2e_tests/openlineage_tests/harness.py",
+     "line": 237,
+     "sink": "console.print",
+     "token": "[yellow]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print(f\"[yellow]Waiting for {len(running)} Dag run(s) started on their own to finish...\")"
+    },
+    {
+     "path": "airflow-e2e-tests/tests/airflow_e2e_tests/openlineage_tests/harness.py",
+     "line": 239,
+     "sink": "console.print",
+     "token": "[red]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print(f\"[red]Dag runs still running after {timeout}s, starting the test runs anyway\")"
+    },
+    {
+     "path": "airflow-e2e-tests/tests/airflow_e2e_tests/openlineage_tests/harness.py",
+     "line": 280,
+     "sink": "console.print",
+     "token": "[red]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print("
+    },
+    {
+     "path": "airflow-e2e-tests/tests/airflow_e2e_tests/openlineage_tests/harness.py",
+     "line": 325,
+     "sink": "console.print",
+     "token": "[yellow]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print(f\"[yellow]⚠ Dags that passed only on retry (flaky first run): {recovered}\")"
+    },
+    {
+     "path": "airflow-e2e-tests/tests/airflow_e2e_tests/openlineage_tests/harness.py",
+     "line": 318,
+     "sink": "console.print",
+     "token": "[yellow]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print(f\"[yellow]Retrying {len(failed)} failed Dag(s) once: {failed}\")"
+    },
+    {
+     "path": "docs/images/documentation_architecture.py",
+     "line": 51,
+     "sink": "console.print",
+     "token": "[bright_blue]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print(f\"[bright_blue]Generating architecture image {image_file}\")"
+    },
+    {
+     "path": "docs/images/documentation_architecture.py",
+     "line": 127,
+     "sink": "console.print",
+     "token": "[green]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print(f\"[green]Generated architecture image {image_file}\")"
+    },
+    {
+     "path": "providers/amazon/docs/img/diagram_auth_manager_architecture.py",
+     "line": 39,
+     "sink": "console.print",
+     "token": "[bright_blue]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print(f\"[bright_blue]Generating architecture image {image_file}\")"
+    },
+    {
+     "path": "providers/amazon/docs/img/diagram_auth_manager_architecture.py",
+     "line": 66,
+     "sink": "console.print",
+     "token": "[green]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print(f\"[green]Generating architecture image {image_file}\")"
+    },
+    {
+     "path": "providers/fab/docs/img/diagram_fab_auth_manager_airflow_architecture.py",
+     "line": 36,
+     "sink": "console.print",
+     "token": "[bright_blue]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print(f\"[bright_blue]Generating architecture image {image_file}\")"
+    },
+    {
+     "path": "providers/fab/docs/img/diagram_fab_auth_manager_airflow_architecture.py",
+     "line": 70,
+     "sink": "console.print",
+     "token": "[green]",
+     "evidence": "leading tag opening the run it styles",
+     "words_missing": [],
+     "source": "console.print(f\"[green]Generating architecture image {image_file}\")"
     }
    ],
    "unacceptable": 0

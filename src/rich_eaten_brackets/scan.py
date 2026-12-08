@@ -112,8 +112,12 @@ def scan_file(path):
                 "state": verdict["state"],
                 "stderr": binding.is_stderr(call),
                 "literal": kind == "literal",
-                "why": "Rich deletes the tag: the name parses as no style, this file never closes "
-                       "it, and the reader loses the text",
+                "why": "Rich deletes the tag: "
+                       + ("the name is a style, but a space stands between it and its text, so this "
+                          "is the key a menu is asking for"
+                          if grammar.parses_as_style(verdict["name"])
+                          else "the name parses as no style and this file never closes it")
+                       + ", and the reader loses the text",
                 "source": _snippet(text, mask, span),
             })
         if kind == "literal":

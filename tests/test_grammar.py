@@ -12,10 +12,10 @@ from rich_eaten_brackets import grammar
 
 # Every verdict below is checked against a live Console in test_verdicts_match_render, so
 # this table is a claim about Rich, not a fixture of this package's own behaviour.
-KEPT = ["[X]", "[4]", "[Errno 2]", "list is ['a', 'b']", "[*]", "[--flag]", "[Y]/[N]?", "[1m]"]
+KEPT = ["[X]", "[4]", "[Errno 2]", "list is ['a', 'b']", "[*]", "[--flag]", "[Y]/[N]?", "[1m]", "[I]"]
 LOST = ["[ui]", "[crewai]", "[name]", "[y]", "[short|all]", "[args...]", "[metrics-json]"]
 STYLED = ["[bold]saved[/bold]", "[dim]x[/]", "[green]ok[/green]"]
-CRASH = ["[/ui]", "closing tag [/bold] alone", "[bold]unclosed then [/dim]"]
+CRASH = ["[/ui]", "closing tag [/bold] alone", "[bold]unclosed then [/dim]", "[/I]"]
 ESCAPED = ["\\[ui]", "pip install pkg\\[extra]"]
 
 
@@ -66,6 +66,20 @@ def test_a_tag_name_must_start_with_a_lowercase_letter_hash_slash_or_at():
         assert state in {"lost", "crash"}, (first, state)   # "/" makes it a closer, which raises
     for first in "XZ0*'-_":
         assert grammar.classify(f"[{first}zz]")[0] == [], first
+
+
+def test_an_uppercase_marker_survives_while_its_closer_does_not():
+    """lastmile-ai/mcp-agent prints `[I]` on one stream event and `[/I]` on the next.
+
+    The opener is safe because the first-character class is lowercase-only; the closer is not,
+    because `/` is in that class and the case after it is never checked. A pair written this way
+    prints half of itself and raises on the other half.
+    """
+    assert grammar.classify("[I]")[0] == []
+    assert grammar.render("[I]") == "[I]\n"
+    verdicts, error = grammar.classify("[/I]")
+    assert error == grammar.render_error("[/I]")
+    assert [v["state"] for v in verdicts] == ["crash"]
 
 
 def test_single_letters_that_happen_to_be_styles_are_still_lost():
@@ -174,7 +188,16 @@ def test_a_space_is_what_separates_a_style_run_from_a_key_to_press():
     """Measured on PraisonAI's legacy menu: the same `[c]` is styled or lost by one character."""
     assert grammar.classify("[c]The app returned")[0][0]["state"] == "styled"
     assert grammar.classify("  [c] Continue anyway")[0][0]["state"] == "lost"
+    assert grammar.classify("[c]\tContinue anyway")[0][0]["state"] == "lost"
     assert grammar.classify("[c]The app returned")[0][0]["unclosed"] is True
+
+
+def test_a_tag_on_its_own_line_styles_the_block_below_it():
+    """airflow's e2e summary prints `console.print(f"[blue]\\n{eq}")`: the rule below it is blue."""
+    state = grammar.classify("[blue]\n" + "=" * 30)[0][0]
+    assert state["state"] == "styled"
+    assert state["unclosed"] is True
+    assert grammar.render("[green]\nnote") == "\nnote\n"
 
 
 def test_the_unclosed_flag_only_marks_the_style_that_runs_to_the_end_of_the_line():

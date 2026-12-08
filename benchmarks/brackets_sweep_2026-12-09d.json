@@ -1,0 +1,597 @@
+{
+ "generated": "2026-12-08T20:19:23Z",
+ "trees": [
+  {
+   "repo": "mcp-agent (lastmile-ai) @ f62d84935081",
+   "root": "lastmile-ai-mcp-agent-f62d849",
+   "files_scanned": 596,
+   "note": "default-branch tarball re-pulled at the upstream tip (this row replaces an older sweep9 snapshot, which was stale); lastmile-ai/mcp-agent has had no release activity since 2026-01-25, so re-check before acting on it",
+   "upstream_tip": "f62d84935081",
+   "provenance": {
+    "kind": "snapshot"
+   },
+   "by_state": {
+    "lost": 25,
+    "crash": 1,
+    "wrapped": 4
+   },
+   "lost_by_sink": {
+    "print": 8,
+    "console.print": 17
+   },
+   "files_with_findings": 8,
+   "examples": [
+    {
+     "repo": "mcp-agent (lastmile-ai) @ f62d84935081",
+     "file": "examples/basic/streaming_demo/main.py",
+     "line": 154,
+     "sink": "console.print",
+     "state": "crash",
+     "token": null,
+     "before": " [/I]",
+     "after": "",
+     "stderr": false
+    }
+   ]
+  },
+  {
+   "repo": "opentelemetry-python",
+   "root": "opentelemetry-python-main",
+   "files_scanned": 870,
+   "note": null,
+   "upstream_tip": null,
+   "provenance": {
+    "kind": "snapshot"
+   },
+   "by_state": {
+    "lost": 0,
+    "crash": 0,
+    "wrapped": 0
+   },
+   "lost_by_sink": {},
+   "files_with_findings": 0,
+   "examples": []
+  },
+  {
+   "repo": "kombu (celery)",
+   "root": "kombu-main",
+   "files_scanned": 195,
+   "note": null,
+   "upstream_tip": null,
+   "provenance": {
+    "kind": "snapshot"
+   },
+   "by_state": {
+    "lost": 0,
+    "crash": 0,
+    "wrapped": 0
+   },
+   "lost_by_sink": {},
+   "files_with_findings": 0,
+   "examples": []
+  },
+  {
+   "repo": "botocore 1.44.20",
+   "root": "botocore-1.44.20",
+   "files_scanned": 292,
+   "note": null,
+   "upstream_tip": null,
+   "provenance": {
+    "kind": "snapshot"
+   },
+   "by_state": {
+    "lost": 0,
+    "crash": 0,
+    "wrapped": 0
+   },
+   "lost_by_sink": {},
+   "files_with_findings": 0,
+   "examples": []
+  },
+  {
+   "repo": "aiohttp",
+   "root": "aiohttp-master",
+   "files_scanned": 173,
+   "note": null,
+   "upstream_tip": null,
+   "provenance": {
+    "kind": "snapshot"
+   },
+   "by_state": {
+    "lost": 0,
+    "crash": 0,
+    "wrapped": 0
+   },
+   "lost_by_sink": {},
+   "files_with_findings": 0,
+   "examples": []
+  },
+  {
+   "repo": "locust",
+   "root": "locust",
+   "files_scanned": 156,
+   "note": null,
+   "upstream_tip": null,
+   "provenance": {
+    "kind": "git",
+    "sha": "b5524c5",
+    "commit_date": "2026-12-08T12:11:38+08:00",
+    "remote": "https://github.com/locustio/locust.git"
+   },
+   "by_state": {
+    "lost": 0,
+    "crash": 0,
+    "wrapped": 0
+   },
+   "lost_by_sink": {},
+   "files_with_findings": 0,
+   "examples": []
+  },
+  {
+   "repo": "deepeval (confident-ai)",
+   "root": "deepeval",
+   "files_scanned": 2132,
+   "note": "local clone; the one finding was fixed on upstream main by the maintainer (sys.stderr.write) before this sweep was quoted",
+   "upstream_tip": null,
+   "provenance": {
+    "kind": "snapshot"
+   },
+   "by_state": {
+    "lost": 1,
+    "crash": 0,
+    "wrapped": 23
+   },
+   "lost_by_sink": {
+    "print": 1
+   },
+   "files_with_findings": 18,
+   "examples": []
+  },
+  {
+   "repo": "crewai",
+   "root": "crewai",
+   "files_scanned": 1451,
+   "note": "local clone; the same two findings were re-confirmed against upstream main before the PR was opened",
+   "upstream_tip": null,
+   "provenance": {
+    "kind": "git",
+    "sha": "21f25b5ba",
+    "commit_date": "2026-10-25T20:43:26+08:00",
+    "remote": "https://github.com/Lesereingrape/crewAI.git"
+   },
+   "by_state": {
+    "lost": 2,
+    "crash": 0,
+    "wrapped": 17
+   },
+   "lost_by_sink": {
+    "console.print": 2
+   },
+   "files_with_findings": 8,
+   "examples": []
+  },
+  {
+   "repo": "crewai devtools cli.py @ f754383446",
+   "root": "upstream_pinned",
+   "files_scanned": 1,
+   "note": "single blob read back from upstream main by sha (5b7fbd46dd07f3bd49d874c2d847dd4031b2d709); reported in crewAIInc/crewAI#10351, PR #10352 closed unmerged on 2026-12-08 (maintainer: devtools is not used by the general public)",
+   "upstream_tip": null,
+   "provenance": {
+    "kind": "snapshot"
+   },
+   "by_state": {
+    "lost": 2,
+    "crash": 0,
+    "wrapped": 2
+   },
+   "lost_by_sink": {
+    "console.print": 2
+   },
+   "files_with_findings": 1,
+   "examples": []
+  },
+  {
+   "repo": "astrbot",
+   "root": "astrbot",
+   "files_scanned": 886,
+   "note": null,
+   "upstream_tip": null,
+   "provenance": {
+    "kind": "git",
+    "sha": "dd3e4a89",
+    "commit_date": "2026-12-08T10:00:10+08:00",
+    "remote": "https://github.com/Lesereingrape/AstrBot.git"
+   },
+   "by_state": {
+    "lost": 0,
+    "crash": 0,
+    "wrapped": 0
+   },
+   "lost_by_sink": {},
+   "files_with_findings": 0,
+   "examples": []
+  },
+  {
+   "repo": "PraisonAI legacy CLI file",
+   "root": "praison_final",
+   "files_scanned": 7,
+   "note": null,
+   "upstream_tip": null,
+   "provenance": {
+    "kind": "snapshot"
+   },
+   "by_state": {
+    "lost": 21,
+    "crash": 0,
+    "wrapped": 19
+   },
+   "lost_by_sink": {
+    "print": 21
+   },
+   "files_with_findings": 6,
+   "examples": [
+    {
+     "repo": "PraisonAI legacy CLI file",
+     "file": "orig/src/praisonai/praisonai/cli/legacy/subcommand_handlers.py",
+     "line": 180,
+     "sink": "print",
+     "state": "lost",
+     "token": "[name]",
+     "before": "  praisonai memory checkpoint [name]       - Create checkpoint",
+     "after": "  praisonai memory checkpoint        - Create checkpoint\n",
+     "stderr": false
+    },
+    {
+     "repo": "PraisonAI legacy CLI file",
+     "file": "orig/src/praisonai/praisonai/cli/legacy/subcommand_handlers.py",
+     "line": 676,
+     "sink": "print",
+     "state": "lost",
+     "token": "[args...]",
+     "before": "[red]ERROR: Name and command required. Usage: praisonai mcp create <name> <command> [args.",
+     "after": "ERROR: Name and command required. Usage: praisonai mcp create <name> <command> \n",
+     "stderr": false
+    },
+    {
+     "repo": "PraisonAI legacy CLI file",
+     "file": "orig/src/praisonai/praisonai/cli/legacy/subcommand_handlers.py",
+     "line": 1038,
+     "sink": "print",
+     "state": "lost",
+     "token": "[n]",
+     "before": "  [n] Cancel",
+     "after": "   Cancel\n",
+     "stderr": false
+    },
+    {
+     "repo": "PraisonAI legacy CLI file",
+     "file": "orig/src/praisonai/praisonai/cli/legacy/subcommand_handlers.py",
+     "line": 1036,
+     "sink": "print",
+     "state": "lost",
+     "token": "[y]",
+     "before": "  [y] Use this message and commit",
+     "after": "   Use this message and commit\n",
+     "stderr": false
+    }
+   ]
+  },
+  {
+   "repo": "pdm (pdm-project)",
+   "root": "xpdm",
+   "files_scanned": 243,
+   "note": null,
+   "upstream_tip": "28a968968606",
+   "provenance": {
+    "kind": "snapshot"
+   },
+   "by_state": {
+    "lost": 0,
+    "crash": 0,
+    "wrapped": 0
+   },
+   "lost_by_sink": {},
+   "files_with_findings": 0,
+   "examples": []
+  },
+  {
+   "repo": "prefect (PrefectHQ)",
+   "root": "xprefect",
+   "files_scanned": 1962,
+   "note": null,
+   "upstream_tip": "a43c2c9be574",
+   "provenance": {
+    "kind": "snapshot"
+   },
+   "by_state": {
+    "lost": 0,
+    "crash": 0,
+    "wrapped": 2
+   },
+   "lost_by_sink": {},
+   "files_with_findings": 1,
+   "examples": []
+  },
+  {
+   "repo": "autogen (microsoft)",
+   "root": "xautogen",
+   "files_scanned": 546,
+   "note": null,
+   "upstream_tip": "8390985108cb",
+   "provenance": {
+    "kind": "snapshot"
+   },
+   "by_state": {
+    "lost": 0,
+    "crash": 0,
+    "wrapped": 0
+   },
+   "lost_by_sink": {},
+   "files_with_findings": 0,
+   "examples": []
+  },
+  {
+   "repo": "OpenHands (All-Hands-AI)",
+   "root": "xOpenHands",
+   "files_scanned": 18,
+   "note": "the default branch is TypeScript now (18 .py files left), so this row says nothing about Rich usage; kept to record what was measured rather than dropped",
+   "upstream_tip": "866c20e34726",
+   "provenance": {
+    "kind": "snapshot"
+   },
+   "by_state": {
+    "lost": 0,
+    "crash": 0,
+    "wrapped": 0
+   },
+   "lost_by_sink": {},
+   "files_with_findings": 0,
+   "examples": []
+  },
+  {
+   "repo": "aider (Aider-AI)",
+   "root": "xaider",
+   "files_scanned": 147,
+   "note": null,
+   "upstream_tip": "5dc9490bb35f",
+   "provenance": {
+    "kind": "snapshot"
+   },
+   "by_state": {
+    "lost": 0,
+    "crash": 0,
+    "wrapped": 0
+   },
+   "lost_by_sink": {},
+   "files_with_findings": 0,
+   "examples": []
+  },
+  {
+   "repo": "textual (textualize)",
+   "root": "xtextual",
+   "files_scanned": 987,
+   "note": null,
+   "upstream_tip": "5e5b7ef58b8c",
+   "provenance": {
+    "kind": "snapshot"
+   },
+   "by_state": {
+    "lost": 0,
+    "crash": 0,
+    "wrapped": 0
+   },
+   "lost_by_sink": {},
+   "files_with_findings": 0,
+   "examples": []
+  },
+  {
+   "repo": "poetry (python-poetry)",
+   "root": "xpoetry",
+   "files_scanned": 452,
+   "note": null,
+   "upstream_tip": "3e3f1827b91d",
+   "provenance": {
+    "kind": "snapshot"
+   },
+   "by_state": {
+    "lost": 0,
+    "crash": 0,
+    "wrapped": 0
+   },
+   "lost_by_sink": {},
+   "files_with_findings": 0,
+   "examples": []
+  },
+  {
+   "repo": "modelscope",
+   "root": "xmodelscope",
+   "files_scanned": 3378,
+   "note": null,
+   "upstream_tip": "d5e038e15ac9",
+   "provenance": {
+    "kind": "snapshot"
+   },
+   "by_state": {
+    "lost": 0,
+    "crash": 0,
+    "wrapped": 0
+   },
+   "lost_by_sink": {},
+   "files_with_findings": 0,
+   "examples": []
+  },
+  {
+   "repo": "NeMo (NVIDIA)",
+   "root": "xNeMo",
+   "files_scanned": 1717,
+   "note": null,
+   "upstream_tip": "013866a26c11",
+   "provenance": {
+    "kind": "snapshot"
+   },
+   "by_state": {
+    "lost": 0,
+    "crash": 0,
+    "wrapped": 0
+   },
+   "lost_by_sink": {},
+   "files_with_findings": 0,
+   "examples": []
+  },
+  {
+   "repo": "PraisonAI cli/legacy @ be03b2ce (base of #7185)",
+   "root": "base_legacy",
+   "files_scanned": 14,
+   "note": null,
+   "upstream_tip": "be03b2cef01c",
+   "provenance": {
+    "kind": "snapshot"
+   },
+   "by_state": {
+    "lost": 21,
+    "crash": 0,
+    "wrapped": 14
+   },
+   "lost_by_sink": {
+    "print": 21
+   },
+   "files_with_findings": 5,
+   "examples": [
+    {
+     "repo": "PraisonAI cli/legacy @ be03b2ce (base of #7185)",
+     "file": "src/praisonai/praisonai/cli/legacy/subcommand_handlers.py",
+     "line": 180,
+     "sink": "print",
+     "state": "lost",
+     "token": "[name]",
+     "before": "  praisonai memory checkpoint [name]       - Create checkpoint",
+     "after": "  praisonai memory checkpoint        - Create checkpoint\n",
+     "stderr": false
+    },
+    {
+     "repo": "PraisonAI cli/legacy @ be03b2ce (base of #7185)",
+     "file": "src/praisonai/praisonai/cli/legacy/subcommand_handlers.py",
+     "line": 676,
+     "sink": "print",
+     "state": "lost",
+     "token": "[args...]",
+     "before": "[red]ERROR: Name and command required. Usage: praisonai mcp create <name> <command> [args.",
+     "after": "ERROR: Name and command required. Usage: praisonai mcp create <name> <command> \n",
+     "stderr": false
+    },
+    {
+     "repo": "PraisonAI cli/legacy @ be03b2ce (base of #7185)",
+     "file": "src/praisonai/praisonai/cli/legacy/subcommand_handlers.py",
+     "line": 1038,
+     "sink": "print",
+     "state": "lost",
+     "token": "[n]",
+     "before": "  [n] Cancel",
+     "after": "   Cancel\n",
+     "stderr": false
+    },
+    {
+     "repo": "PraisonAI cli/legacy @ be03b2ce (base of #7185)",
+     "file": "src/praisonai/praisonai/cli/legacy/subcommand_handlers.py",
+     "line": 1036,
+     "sink": "print",
+     "state": "lost",
+     "token": "[y]",
+     "before": "  [y] Use this message and commit",
+     "after": "   Use this message and commit\n",
+     "stderr": false
+    }
+   ]
+  },
+  {
+   "repo": "PraisonAI main @ f11a4e58 (after #7185/#7187/#7196/#7197)",
+   "root": "MervinPraison-PraisonAI-f11a4e5",
+   "files_scanned": 5732,
+   "note": null,
+   "upstream_tip": "f11a4e58c4a0",
+   "provenance": {
+    "kind": "snapshot"
+   },
+   "by_state": {
+    "lost": 0,
+    "crash": 0,
+    "wrapped": 20
+   },
+   "lost_by_sink": {},
+   "files_with_findings": 9,
+   "examples": []
+  },
+  {
+   "repo": "airflow (apache) @ d1214a5624ab",
+   "root": "apache-airflow-d1214a5",
+   "files_scanned": 8066,
+   "note": "the tree that found the 0.2.1 rule: airflow-e2e-tests prints `[blue]` on its own line above the rule it styles, which an earlier build reported as a lost tag; 0 lost now, and the row is pinned to the main tip pulled the same day",
+   "upstream_tip": "d1214a5624ab",
+   "provenance": {
+    "kind": "snapshot"
+   },
+   "by_state": {
+    "lost": 0,
+    "crash": 0,
+    "wrapped": 6
+   },
+   "lost_by_sink": {},
+   "files_with_findings": 3,
+   "examples": []
+  },
+  {
+   "repo": "litellm (BerriAI) @ 2943139cd71a",
+   "root": "BerriAI-litellm-2943139",
+   "files_scanned": 10165,
+   "note": null,
+   "upstream_tip": "2943139cd71a",
+   "provenance": {
+    "kind": "snapshot"
+   },
+   "by_state": {
+    "lost": 0,
+    "crash": 0,
+    "wrapped": 0
+   },
+   "lost_by_sink": {},
+   "files_with_findings": 0,
+   "examples": []
+  },
+  {
+   "repo": "snakemake @ 459b40235b50",
+   "root": "snakemake-snakemake-459b402",
+   "files_scanned": 233,
+   "note": null,
+   "upstream_tip": "459b40235b50",
+   "provenance": {
+    "kind": "snapshot"
+   },
+   "by_state": {
+    "lost": 0,
+    "crash": 0,
+    "wrapped": 0
+   },
+   "lost_by_sink": {},
+   "files_with_findings": 0,
+   "examples": []
+  },
+  {
+   "repo": "localstack @ 8b9a79f0584",
+   "root": "localstack-localstack-8b9a79f",
+   "files_scanned": 884,
+   "note": "pulled from the default branch; localstack/main has not moved since 2026-03-23, so this snapshot is the current upstream tip rather than a stale clone",
+   "upstream_tip": "8b9a79f05846",
+   "provenance": {
+    "kind": "snapshot"
+   },
+   "by_state": {
+    "lost": 0,
+    "crash": 0,
+    "wrapped": 3
+   },
+   "lost_by_sink": {},
+   "files_with_findings": 1,
+   "examples": []
+  }
+ ]
+}

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "rich-eaten-brackets"
-version = "0.2.0"
+version = "0.2.1"
 description = "Find the brackets Rich deletes from a CLI's own messages before a user has to."
 readme = "README.md"
 requires-python = ">=3.8"
