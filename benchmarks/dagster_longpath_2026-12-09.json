@@ -1,0 +1,20 @@
+{
+ "generated": "2026-12-08T22:01:20Z",
+ "measured_with": "rich_eaten_brackets 0.2.3 (benchmarks/../src at the published tip)",
+ "trees": [
+  {
+   "repo": "dagster-io/dagster",
+   "sha": "1d4848bf6f4ee333a8863a4ebee7477353ade636",
+   "branch": "master",
+   "files_scanned": 6132,
+   "unreadable": 0,
+   "by_state": {
+    "lost": 0,
+    "crash": 0,
+    "wrapped": 1
+   },
+   "snapshot_check": "local `git -c core.longpaths=true` depth-1 clone at this sha, working tree fully materialized (sparse-checkout disabled); the codeload tarball route fails on WinError 206 in this repo",
+   "examples": []
+  }
+ ]
+}

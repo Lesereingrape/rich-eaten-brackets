@@ -181,7 +181,8 @@ every word -- rendering line 435 gives the plain text `foo dimmed google.com` ca
 verdict that asks only "does this name parse as a style?" calls a working feature a deleted word. 0.2.3
 adds a fourth piece of evidence for it, `grammar.is_link_tag` -- the only one of the four that reads the
 name's shape instead of the code around it. It was counted before shipping:
-`benchmarks/link_rule_blast_radius_2026-12-09.json` re-scans 47 of the 50 trees with 0.2.2 and again with
+`benchmarks/link_rule_blast_radius_2026-12-09.json` re-scans 47 of the 50 trees that were in the table then,
+with 0.2.2 and again with
 0.2.3, and 24 of the files it locates contain `[link=`, yet the rule moves **zero** findings anywhere
 except the tree that inspired it, where ansible-lint goes from 3 lost tags to 1.
 
@@ -250,8 +251,10 @@ field saying whether it is a git clone and at which commit, because a row from a
 claim about today's upstream. The `@ \`sha\`` rows are fresh default-branch tarballs pulled and pinned
 for a run). `benchmarks/brackets_sweep14_2026-12-09.json` adds eight more well-known-team trees --
 11,353 files, and every one of them zero in all three states -- and `benchmarks/brackets_sweep16_2026-12-09.json`
-adds six more (1,424 files, one finding), so the table totals 50 trees and 60,575 files against the same
-72/1/114. Those fourteen rows are the ones written with a pinned `owner/repo` + `sha` and a
+adds six more (1,424 files, one finding), and `benchmarks/dagster_longpath_2026-12-09.json` adds the one
+tree a tarball could not deliver here (6,132 files, one `wrapped` hint), so the table totals 51 trees and
+66,707 files with the same 72 `lost`, the same 1 `crash` and 115 `wrapped`. Those fifteen rows are the ones
+written with a pinned `owner/repo` + `sha` and a
 `snapshot_check`, which `benchmarks/verify_snapshot.py` re-counts against the live git-tree API (it did
 not pass on the older 36: `sweep_real.py` records a display label and an `upstream_tip` short sha there,
 so those rows are checkable by eye but not machine-re-countable as published. That is a gap in the
@@ -309,6 +312,7 @@ artifact, not a claim that they were verified):
 | molecule (ansible) @ `846339b52140` | 161 | 0 | 0 | 0 |
 | nornir (nornir-automation) @ `fabbd15abed0` | 49 | 0 | 0 | 0 |
 | pipenv (pypa) @ `a97b5b48cdd2` | 804 | 0 | 0 | 0 |
+| dagster (dagster-io) @ `1d4848bf6f4e` (cloned) | 6132 | 0 | 0 | 1 |
 
 The All-Hands-AI row is kept as measured rather than dropped, but it is a weak negative: that
 repo's default branch is TypeScript now (18 `.py` files left in the tarball), so it says nothing
@@ -336,9 +340,14 @@ each row pins the default-branch tip it measured (`measured_at_tip: true`, with 
 to it), so these are current upstream rather than a local snapshot. Five are zeros. ansible-lint's single
 finding is the one described above, and it is the only non-zero row added since the last release. Two more
 repos are recorded as errors and not as clean: `huggingface/cli` returns 404 because the HF CLI ships in
-`huggingface/huggingface_hub`, which is already in the table, and dagster's tarball hits the same
-`WinError 206` spack did -- that one has not been re-run through the clone route yet, so no number for it
-is claimed here either way.
+`huggingface/huggingface_hub`, which is already in the table. dagster's tarball hit the same
+`WinError 206` spack did, and it has since been re-measured the way spack was: a depth-1 clone given
+`core.longpaths=true`, sparse-checkout disabled, at `1d4848bf6f4e` on `master`. That run scanned 6,132
+`.py` files with 0 lost tags, 0 crashes and one `wrapped` hint -- `dagster_dbt/cli/app.py:271` prints
+"Your Dagster project has been initialized. To view your dbt ..." through `console.print`, which has no
+`soft_wrap`, so a piped copy of that setup message re-folds at 80 columns. Nothing is deleted, so nothing
+is filed upstream. `verify_snapshot.py` reconciles that row too: 6,356 tracked `.py` blobs in the live
+tree, 6,132 after the walker's own directory skips, `truncated=False`.
 
 The mcp-agent row is the one tree re-measured from upstream instead of trusted from a local snapshot
 (`benchmarks/mcp_agent_f62d84935081_scan.json` holds the run), and it shows both failure modes in a

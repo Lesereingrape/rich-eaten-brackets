@@ -157,7 +157,8 @@
   },
   {
    "repo": "dagster-io/dagster",
-   "error": "tarfile.extractall -> WinError 206 (paths past MAX_PATH); unmeasurable on this box, needs the clone route used for spack and ansible"
+   "error": "tarfile.extractall -> WinError 206 (paths past MAX_PATH); unmeasurable on this box, needs the clone route used for spack and ansible",
+   "superseded_by": "benchmarks/dagster_longpath_2026-12-09.json: the same tree measured from a depth-1 clone with core.longpaths=true at sha 1d4848bf6f4ee333a8863a4ebee7477353ade636 -- 6132 .py files, 0 lost, 0 crash, 1 wrapped, reconciled against the live tree API by verify_snapshot.py (6356 tracked -> 6132 after the walker skips, truncated=False)"
   }
  ],
  "note": "Six more well-known-team trees, scanned with the link rule added in 0.2.3. ansible-lint is the tree that found that rule: 0.2.2 reported three `lost` tags in src/ansiblelint/output.py's `__main__` demo and two of them are `[link=url]` openers, which Rich renders as a hyperlink while keeping every word, so they were never defects. One finding survives and is genuine: `[casing]` on output.py:436 is an ansible-lint rule tag (name[casing], rules/name.py:40) printed inside a link label, and the render really does drop the word. It sits in a developer-only `if __name__ == \"__main__\":` block that no user of that tool runs, so no PR was filed. The remaining five report nothing, and two more trees are recorded as errors rather than zeros: huggingface/cli does not exist as a repository, and dagster's tarball cannot be extracted on Windows.",
@@ -198,5 +199,6 @@
   "repr.number in rich.theme.DEFAULT_STYLES": true,
   "error in rich.theme.DEFAULT_STYLES": false,
   "how_0.2.2_silences_the_surviving_tags": "each of [error], [repr.number], [repr.path] is closed by its own [/] in the same literal, so the closers (not Style.parse) are what keep them out of the report"
- }
+ },
+ "note_after_dagster": "The dagster error row above is no longer the last word: that tree was measured later through the clone route (see superseded_by). huggingface/cli stays an error because no such repository exists; the HF CLI lives in huggingface/huggingface_hub, already in the table."
 }
