@@ -190,7 +190,7 @@ the copy a pipe or a test harness reads, not the one a human watches.
 - a token whose span touches an f-string hole: `f"[{colour}]"` is not a static literal, and
   masking holes with anything that cannot be a style name invents a `MarkupError` the shipped code
   cannot raise (see `binding.HOLE_FILLER`);
-- a `print` in a file that does not parse, and files under `build/`, `venv/`, `node_modules/`,
+- a `print` in a file that does not parse, and files under `build/`, `dist/`, `venv/`, `node_modules/`,
   `.git/`, `site-packages/` and friends;
 - names rebound mid-function -- it misses the call rather than telling you to escape a name it
   cannot prove is Rich's.
@@ -205,7 +205,13 @@ False alarms cost review trust; misses cost nothing. Every one of those choices 
 breakdown and a `provenance`
 field saying whether it is a git clone and at which commit, because a row from a stale clone is not a
 claim about today's upstream. The `@ \`sha\`` rows are fresh default-branch tarballs pulled and pinned
-for a run):
+for a run). `benchmarks/brackets_sweep14_2026-12-09.json` adds eight more well-known-team trees --
+11,353 files, and every one of them zero in all three states -- so the table totals 44 trees and 59,151
+files against the same 72/1/114. Those eight rows are the first ones written with a pinned
+`owner/repo` + `sha` and a `snapshot_check`, which `benchmarks/verify_snapshot.py` re-counts against the
+live git-tree API (it did not pass on the older 36: `sweep_real.py` records a display label and an
+`upstream_tip` short sha there, so those rows are checkable by eye but not machine-re-countable as
+published. That is a gap in the artifact, not a claim that they were verified):
 
 | tree | files scanned | lost | crash | wrapped |
 | --- | --- | --- | --- | --- |
@@ -245,6 +251,14 @@ for a run):
 | sqlfluff @ `6e1f56ea0fd2` | 518 | 0 | 0 | 0 |
 | fastapi-cli (fastapi) @ `c0577020f161` | 66 | 0 | 0 | 0 |
 | agent-framework (microsoft) @ `24295d06ce83` | 1382 | 0 | 0 | 0 |
+| mlflow @ `703256f56dca` (master) | 2956 | 0 | 0 | 0 |
+| SQLMesh @ `ed7ea65967bd` | 515 | 0 | 0 | 0 |
+| chroma (chroma-core) @ `de23e66316ca` | 251 | 0 | 0 | 0 |
+| evidently (evidentlyai) @ `34771fe41c08` | 805 | 0 | 0 | 0 |
+| conan (conan-io) @ `08068793dd07` (develop2) | 1096 | 0 | 0 | 0 |
+| langchain (langchain-ai) @ `7df1c4928078` | 2681 | 0 | 0 | 0 |
+| spack (LLNL) @ `a8157c26d920` (develop, cloned) | 1188 | 0 | 0 | 0 |
+| ansible @ `439ded179564` (devel, cloned) | 1861 | 0 | 0 | 0 |
 
 The All-Hands-AI row is kept as measured rather than dropped, but it is a weak negative: that
 repo's default branch is TypeScript now (18 `.py` files left in the tarball), so it says nothing
@@ -254,6 +268,18 @@ files rather than a badge. fastapi-cli is only 66 files and is swept because it 
 `[extra]` install-hint CLI -- `pip install 'fastapi[standard]'` -- printing through Rich; its escaping
 is correct, so it reports nothing. gradio's four findings are all `wrapped`: those messages are escaped
 and simply run past 80 columns, which is exactly what the third check exists to say.
+
+spack and ansible were not measurable from a tarball at all, and the first run recorded them as errors
+instead of zeros: `codeload` serves both archives fine, but `tarfile.extractall` on Windows refuses the
+paths past `MAX_PATH` in spack's test fixtures and ansible's integration targets, so the tree arrives
+half-written. `benchmarks/sweep_longpath.py` re-measures them from a depth-1 clone given
+`core.longpaths=true`, which reaches every tracked file at the same sha -- 1,188 and 1,861 `.py` files,
+both zero. Their rows also carry `skipped_paths`: the walker does not descend into any directory named
+`dist`, `build` or `site-packages`, which in ansible's case skips two tracked integration-fixture files
+whose collection happens to be called `python/dist`, and those two are scanned on their own (also clean)
+so a zero row means "no finding" rather than "not looked at". conan's 1,116 tracked `.py` files against
+1,096 scanned are the same directory rule, and `verify_snapshot.py` reconciles the two numbers instead of
+letting them sit unexplained.
 
 The mcp-agent row is the one tree re-measured from upstream instead of trusted from a local snapshot
 (`benchmarks/mcp_agent_f62d84935081_scan.json` holds the run), and it shows both failure modes in a

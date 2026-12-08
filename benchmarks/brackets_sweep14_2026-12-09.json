@@ -1,0 +1,201 @@
+{
+ "generated": "2026-12-08T21:29:16Z",
+ "build": "0.2.2",
+ "trees": [
+  {
+   "repo": "mlflow/mlflow",
+   "sha": "703256f56dca6454ed19cd67e7f67b3d01c5d186",
+   "branch": "master",
+   "stars": 29149,
+   "files_scanned": 2956,
+   "by_state": {
+    "lost": 0,
+    "crash": 0,
+    "wrapped": 0
+   },
+   "files_with_findings": 0,
+   "examples": [],
+   "provenance": "codeload tarball at the pinned sha",
+   "snapshot_check": {
+    "api_py_files": 2956,
+    "api_after_skip_dirs": 2956,
+    "scanner_files": 2956,
+    "truncated": false
+   }
+  },
+  {
+   "repo": "SQLMesh/sqlmesh",
+   "sha": "ed7ea65967bdc1fe4780d5d34913cf5c05c8bf44",
+   "branch": "main",
+   "stars": 3371,
+   "files_scanned": 515,
+   "by_state": {
+    "lost": 0,
+    "crash": 0,
+    "wrapped": 0
+   },
+   "files_with_findings": 0,
+   "examples": [],
+   "provenance": "codeload tarball at the pinned sha",
+   "snapshot_check": {
+    "api_py_files": 515,
+    "api_after_skip_dirs": 515,
+    "scanner_files": 515,
+    "truncated": false
+   }
+  },
+  {
+   "repo": "chroma-core/chroma",
+   "sha": "de23e66316caa9edbc571427c9d9e617a8abf458",
+   "branch": "main",
+   "stars": 29851,
+   "files_scanned": 251,
+   "by_state": {
+    "lost": 0,
+    "crash": 0,
+    "wrapped": 0
+   },
+   "files_with_findings": 0,
+   "examples": [],
+   "provenance": "codeload tarball at the pinned sha",
+   "snapshot_check": {
+    "api_py_files": 251,
+    "api_after_skip_dirs": 251,
+    "scanner_files": 251,
+    "truncated": false
+   }
+  },
+  {
+   "repo": "evidentlyai/evidently",
+   "sha": "34771fe41c08ca074d96a52aaf4a45cd640cbaf5",
+   "branch": "main",
+   "stars": 8111,
+   "files_scanned": 805,
+   "by_state": {
+    "lost": 0,
+    "crash": 0,
+    "wrapped": 0
+   },
+   "files_with_findings": 0,
+   "examples": [],
+   "provenance": "codeload tarball at the pinned sha",
+   "snapshot_check": {
+    "api_py_files": 805,
+    "api_after_skip_dirs": 805,
+    "scanner_files": 805,
+    "truncated": false
+   }
+  },
+  {
+   "repo": "conan-io/conan",
+   "sha": "08068793dd07ca084cb8fdea33b735497ce5cf9e",
+   "branch": "develop2",
+   "stars": 9567,
+   "files_scanned": 1096,
+   "by_state": {
+    "lost": 0,
+    "crash": 0,
+    "wrapped": 0
+   },
+   "files_with_findings": 0,
+   "examples": [],
+   "provenance": "codeload tarball at the pinned sha",
+   "snapshot_check": {
+    "api_py_files": 1116,
+    "api_after_skip_dirs": 1096,
+    "scanner_files": 1096,
+    "truncated": false
+   }
+  },
+  {
+   "repo": "langchain-ai/langchain",
+   "sha": "7df1c492807897957a76410f82da7062afea782e",
+   "branch": "master",
+   "stars": 150540,
+   "files_scanned": 2681,
+   "by_state": {
+    "lost": 0,
+    "crash": 0,
+    "wrapped": 0
+   },
+   "files_with_findings": 0,
+   "examples": [],
+   "provenance": "codeload tarball at the pinned sha",
+   "snapshot_check": {
+    "api_py_files": 2681,
+    "api_after_skip_dirs": 2681,
+    "scanner_files": 2681,
+    "truncated": false
+   }
+  },
+  {
+   "repo": "spack/spack",
+   "sha": "a8157c26d920e4dc89523988bffb2443c123c369",
+   "branch": "develop",
+   "files_scanned": 1188,
+   "unreadable": 0,
+   "by_state": {
+    "lost": 0,
+    "crash": 0,
+    "wrapped": 0
+   },
+   "files_with_findings": 0,
+   "examples": [],
+   "provenance": "git clone --depth 1 -c core.longpaths=true at the pinned sha",
+   "tarball_error": "extract failed: [Errno 2] No such file or directory: 'D:\\\\githubPR&Project\\\\work\\\\scratch\\\\sweep14\\\\spack-a8157c26d920e4dc89523988bffb2443c123c369\\\\lib\\\\spack\\\\spack\\\\test\\\\data\\\\mirrors\\\\legacy_yaml\\\\build_cache\\\\te",
+   "skipped_paths": {
+    "git_ls_files_py": 1188,
+    "walker_scanned": 1188,
+    "skipped_and_scanned_separately": [],
+    "findings_in_those": 0
+   },
+   "snapshot_check": {
+    "api_py_files": 1188,
+    "api_after_skip_dirs": 1188,
+    "scanner_files": 1188,
+    "truncated": false
+   }
+  },
+  {
+   "repo": "ansible/ansible",
+   "sha": "439ded179564fd24b76b811545d57002da06a64e",
+   "branch": "devel",
+   "files_scanned": 1861,
+   "unreadable": 0,
+   "by_state": {
+    "lost": 0,
+    "crash": 0,
+    "wrapped": 0
+   },
+   "files_with_findings": 0,
+   "examples": [],
+   "provenance": "git clone --depth 1 -c core.longpaths=true at the pinned sha",
+   "tarball_error": "extract failed: [WinError 206] 文件名或扩展名太长。: 'D:\\\\githubPR&Project\\\\work\\\\scratch\\\\sweep14\\\\ansible-439ded179564fd24b76b811545d57002da06a64e\\\\test\\\\integration\\\\targets\\\\ansible-test-collection-indirect-by-needs-target",
+   "skipped_paths": {
+    "git_ls_files_py": 1863,
+    "walker_scanned": 1861,
+    "skipped_and_scanned_separately": [
+     "test/integration/targets/collections_runtime_pythonpath/ansible-collection-python-dist-boo/ansible_collections/python/dist/plugins/modules/boo.py",
+     "test/integration/targets/collections_runtime_pythonpath/ansible-collection-python-dist-foo/ansible_collections/python/dist/plugins/modules/boo.py"
+    ],
+    "findings_in_those": 0
+   },
+   "snapshot_check": {
+    "api_py_files": 1863,
+    "api_after_skip_dirs": 1861,
+    "scanner_files": 1861,
+    "truncated": false
+   }
+  }
+ ],
+ "note": "Eight more well-known-team trees, scanned with the shipped 0.2.2 rule. All eight report zero `lost`, zero `crash` and zero `wrapped`; the earlier 36-tree artifact (`brackets_sweep_2026-12-09f.json`) is untouched and holds every finding this repo quotes. spack/spack and ansible/ansible are measured here by a depth-1 clone with `core.longpaths=true`: codeload's tarball downloads them fine but `tarfile.extractall` cannot write their >260-character fixture paths on Windows, which is an unmeasurable tree, not a clean one, so the earlier run recorded an `error` row and this one re-did the measurement. `skipped_paths` counts, per tree, the `.py` files git tracks that the walker's SKIP_DIRS (it drops any directory named `build`, `dist`, `site-packages`, ...) does not descend into, and scans each of them individually so a zero row means \"no finding\" rather than \"not looked at\". `snapshot_check` re-counts each tree's `.py` files from the live git-tree API at the pinned sha and reconciles it with the walker's own directory skips, so a zero row cannot come from a truncated download.",
+ "combined_with_36_tree_artifact": {
+  "trees": 44,
+  "files": 59151,
+  "by_state": {
+   "lost": 72,
+   "crash": 1,
+   "wrapped": 114
+  }
+ }
+}
