@@ -42,7 +42,9 @@ scanned 1 files -> 16 findings (lost=14 crash=2 wrapped=1, 1 more not selected b
 Six of those sixteen findings are shown and the rest have the same shape; every line above is
 verbatim, summary included -- re-run against a clean venv holding `pip install
 git+https://github.com/Lesereingrape/rich-eaten-brackets.git` (Rich 15.0.0), where every line above and
-the summary came back the same, with exit code 1. The `[c]` and `[bold]` rows are the two ends of one rule: both names are
+the summary came back the same, with exit code 1. That check was repeated for 0.2.3 against the pushed
+commit `40b425f6865d` in a fresh venv (it resolved `rich 15.0.0`): same 16 findings, same summary line,
+same exit code. The `[c]` and `[bold]` rows are the two ends of one rule: both names are
 real Rich styles, and both are still findings because a space stands on each side of them -- they are
 the word the reader came for, not a colour. The fixture marks its own expected verdicts in trailing comments, so
 `tests/test_scan.py` grades the scanner against the file instead of against a table someone has to
