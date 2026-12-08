@@ -32,7 +32,8 @@ NOTES = {
         "lastmile-ai/mcp-agent has had no release activity since 2026-01-25, so re-check before "
         "acting on the row",
     "crewai devtools cli.py @ f754383446": "single blob read back from upstream main by sha "
-        "(5b7fbd46dd07f3bd49d874c2d847dd4031b2d709); crewAIInc/crewAI#10352 fixes both findings",
+        "(5b7fbd46dd07f3bd49d874c2d847dd4031b2d709); reported in crewAIInc/crewAI#10351, PR #10352 "
+        "closed unmerged on 2026-12-08 (maintainer: devtools is not used by the general public)",
     "crewai": "local clone; the same two findings were re-confirmed against upstream main before "
         "the PR was opened",
     "deepeval (confident-ai)": "local clone; the one finding was fixed on upstream main by the "

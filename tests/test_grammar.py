@@ -1,6 +1,7 @@
 """The markup rule, measured against the installed Rich rather than asserted from memory."""
 
 import re
+import sys
 import warnings
 
 import pytest
@@ -85,11 +86,15 @@ def test_the_two_escape_shapes_both_render_but_only_one_compiles():
     r"""Source ``"\\[ui]"`` works and is clean; source ``"\[ui]"`` works and warns.
 
     Both produce the value ``\[ui]``, which is what Rich needs to print a literal bracket, so
-    a hand-written fix can look correct and be wrong: the SyntaxWarning (an error under
-    ``-W error`` on 3.12) is the only visible difference. A third shape, the value ``\\[ui]``,
+    a hand-written fix can look correct and be wrong: the warning (a ``SyntaxWarning`` on 3.12+,
+    a ``DeprecationWarning`` before that, and an error under ``-W error``) is the only visible
+    difference. A third shape, the value ``\\[ui]``,
     renders as ``\`` with the tag still consumed -- two backslashes are literal text, so the
     bracket after them is a live tag. That is the mistake this scanner exists to catch.
     """
+    # 3.12 promoted "invalid escape sequence" from DeprecationWarning to SyntaxWarning; under
+    # -W error both surfaces raise SyntaxError out of compile().
+    warned = SyntaxWarning if sys.version_info >= (3, 12) else DeprecationWarning
     assert grammar.classify("\\[ui]")[0][0]["state"] == "escaped"       # value: \[ui]
     # two backslashes are literal text, so the tag after them is still live: the bracket is gone
     assert grammar.classify("\\\\[ui]")[0][0]["state"] == "lost"        # value: \\[ui]
@@ -97,12 +102,14 @@ def test_the_two_escape_shapes_both_render_but_only_one_compiles():
         warnings.simplefilter("always")
         compile(r'x = "\[ui]"', "<s>", "exec")                          # the hand-written shape
         compile(r'x = "\\[ui]"', "<s>", "exec")                         # the shipped shape
-    assert [w.category.__name__ for w in caught] == ["SyntaxWarning"], [
+    assert [w.category for w in caught] == [warned], [
         (w.category.__name__, str(w.message)) for w in caught]
+    assert "invalid escape sequence" in str(caught[0].message)
     with warnings.catch_warnings():
         warnings.simplefilter("error")
         with pytest.raises(SyntaxError):
-            # a compile-time warning raised as an error surfaces as SyntaxError, not SyntaxWarning
+            # a compile-time warning raised as an error surfaces as SyntaxError, not as the
+            # warning category above
             compile(r'x = "\[ui]"', "<s>", "exec")
         compile(r'x = "\\[ui]"', "<s>", "exec")
 

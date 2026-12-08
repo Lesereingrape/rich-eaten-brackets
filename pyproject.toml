@@ -23,3 +23,8 @@ rich-eaten-brackets = "rich_eaten_brackets.__main__:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.pytest.ini_options]
+# So a clean clone runs `python -m pytest` without installing the package first.
+pythonpath = ["src"]
+testpaths = ["tests"]

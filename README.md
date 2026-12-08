@@ -124,22 +124,29 @@ The pinned crewAI row is the honest version of that clone row: `work/repos/crewa
 so the one file was re-fetched from upstream `main` by blob sha and scanned again. It reports the same
 two findings, in `lib/devtools/src/crewai_devtools/cli.py:1833` and `:1900`, where
 `console.print` displays `Updated crewai dep in pyproject.toml` for a line that meant
-`crewai[tools]`. Filed as [crewAIInc/crewAI#10351](https://github.com/crewAIInc/crewAI/issues/10351),
-fixed in [#10352](https://github.com/crewAIInc/crewAI/pull/10352) with a guard test that renders all
-172 bracketed literals in that file.
+`crewai[tools]`. Reported as [crewAIInc/crewAI#10351](https://github.com/crewAIInc/crewAI/issues/10351)
+with a 2-line escape plus a guard test that renders all 172 bracketed literals in that file
+(PR [#10352](https://github.com/crewAIInc/crewAI/pull/10352)). A maintainer closed both on 2026-12-08
+with "Not used for the genernal public" -- the devtools CLI is internal tooling, so the lost brackets
+never reach a customer's terminal. The finding stands as a measurement, not as an accepted defect.
 
 ## Tests
 
 ```bash
-python -m pytest                 # 88 passed
+python -m pytest                 # 88 passed, no install step needed
 ```
+
+`pyproject.toml` sets `pythonpath = ["src"]` for pytest, so that command works on a fresh clone.
 
 The suite is written against installed Rich, not against this package's own behaviour:
 `tests/test_grammar.py` measures every verdict table against a live `Console`,
 `tests/fixtures/bristles.py` is a defect file that marks its own expected verdicts in comments so
 the scanner is graded against the fixture instead of a hand-kept table, and
 `tests/test_cli.py` covers `--json`, `--state`, `--explain`, `--max`, exit codes, and a Windows
-stdout set to `gbk`. Everything passes on rich 14.3.4 and rich 15.0.0.
+stdout set to `gbk`. Everything passes on Python 3.12 with rich 14.3.4 and on Python 3.11 with
+rich 15.0.0; the escape-shape test reads the interpreter's warning category rather than hard-coding
+it, because 3.12 promoted `invalid escape sequence` from `DeprecationWarning` to `SyntaxWarning`
+while Rich's rendering of `\[ui]` never changed.
 
 ## Prior art
 
