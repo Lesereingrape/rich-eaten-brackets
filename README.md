@@ -40,7 +40,9 @@ scanned 1 files -> 16 findings (lost=14 crash=2 wrapped=1, 1 more not selected b
 ```
 
 Six of those sixteen findings are shown and the rest have the same shape; every line above is
-verbatim, summary included. The `[c]` and `[bold]` rows are the two ends of one rule: both names are
+verbatim, summary included -- re-run against a clean venv holding `pip install
+git+https://github.com/Lesereingrape/rich-eaten-brackets.git` (Rich 15.0.0), where every line above and
+the summary came back the same, with exit code 1. The `[c]` and `[bold]` rows are the two ends of one rule: both names are
 real Rich styles, and both are still findings because a space stands on each side of them -- they are
 the word the reader came for, not a colour. The fixture marks its own expected verdicts in trailing comments, so
 `tests/test_scan.py` grades the scanner against the file instead of against a table someone has to
@@ -72,6 +74,8 @@ fact decides everything a CLI can safely print:
 | `[bold]saved[/bold]`, `[dim]x[/]` | intentional styling | styled |
 | `[observe]found it[/observe]`, `[theme]x[/theme]` | a name Rich cannot parse, but the literal closes its own run -- so it was markup (a project theme, most likely) | styled |
 | `[bold red]Failed to evict pod: boom` | the tag **opens** the message with its text glued to it, so the style simply runs to the end of the line; every word survives | styled |
+| `Using svc app from [bright_blue]svc:app` | the same glued shape in the middle of a message: the colour is on the value, and the value reaches the screen | styled |
+| `[bold red] Invalid argument passed` | a space follows the tag, but every word of the name is longer than one character and Rich parses it as a style -- a full style spec heads a message, it is not a key to press | styled |
 | `[blue]\n==== rule ====` | the tag opens a block on its own line: the line under it is blue, and nothing is deleted | styled |
 | `  [c] Continue anyway` | the same name, but a space or a tab away from its text: that is the key the menu is asking for, and it is gone | **lost** |
 | `[brand]welcome`, when the same file writes `[brand]…[/brand]` anywhere | the file's own style vocabulary | styled |
