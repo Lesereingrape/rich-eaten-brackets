@@ -22,16 +22,24 @@ and it is what the `pip install` line in CI would use. A clone needs no install 
 
 ```
 $ rich-eaten-brackets tests/fixtures/bristles.py
-tests/fixtures/bristles.py:23: print deletes [crewai]
+tests/fixtures/bristles.py:29: print deletes [crewai]
     printed: 'install the [crewai] package first'
     shown : 'install the  package first'
-tests/fixtures/bristles.py:24: print deletes [y]
+tests/fixtures/bristles.py:30: print deletes [y]
     printed: 'continue? [y]/[n]'
     shown : 'continue? /'
-tests/fixtures/bristles.py:30: print ->stderr deletes [ui]
-tests/fixtures/bristles.py:52: print raises on an unmatched closing tag: closing tag '[/ui]' at position 0 doesn't match any open tag
-scanned 1 files -> 14 findings (lost=12 crash=2 wrapped=1) in 1 files
+tests/fixtures/bristles.py:36: print ->stderr deletes [ui]
+tests/fixtures/bristles.py:50: print deletes [c]
+    printed: '[c] Continue anyway'
+    shown : 'Continue anyway'
+tests/fixtures/bristles.py:63: print raises on an unmatched closing tag: closing tag '[/ui]' at position 5 doesn't match any open tag
+scanned 1 files -> 15 findings (lost=13 crash=2 wrapped=1) in 1 files
 ```
+
+Five of those fifteen findings are shown and the rest have the same shape; every line above is
+verbatim, summary included. The fixture marks its own expected verdicts in trailing comments, so
+`tests/test_scan.py` grades the scanner against the file instead of against a table someone has to
+keep in sync.
 
 Exit code is `1` when anything was reported, so it fits a CI gate. `--json` gives the same findings
 with the rendered `before`/`after` strings, `--state lost,crash,wrapped` picks the verdicts, and
@@ -51,12 +59,15 @@ fact decides everything a CLI can safely print:
 | you wrote | Rich does | verdict |
 | --- | --- | --- |
 | `[ui]`, `[y]`, `[name]`, `pkg[extra]`, `[args...]` | consumed, text gone | **lost** |
-| `[c]`, `[s]`, `[d]`, `[o]` | parsed as a style, applied, tag gone -- still not printed | **lost** |
-| `[nosuchstyle]` | consumed silently (an unknown style is not an error) | **lost** |
-| `[bold]x` with no closer | consumed, tag gone | **lost** |
+| `press [c] to continue`, `choose [s]/[d]` | a real style, but applied to a menu letter: the letter is gone | **lost** |
+| `[nosuchstyle]` mid-text | consumed silently (an unknown style is not an error) | **lost** |
 | `[/ui]` alone | `MarkupError` -- nothing in that call reaches the screen | **crash** |
 | `[X]`, `[4]`, `[Errno 2]`, `['a', 'b']`, `[*]`, `[--flag]`, `[Y]/[N]?` | not a tag, printed as written | kept |
 | `[bold]saved[/bold]`, `[dim]x[/]` | intentional styling | styled |
+| `[observe]found it[/observe]`, `[theme]x[/theme]` | a name Rich cannot parse, but the literal closes its own run -- so it was markup (a project theme, most likely) | styled |
+| `[bold red]Failed to evict pod: boom` | the tag **opens** the message with its text glued to it, so the style simply runs to the end of the line; every word survives | styled |
+| `  [c] Continue anyway` | the same name, but a space away from its text: that is the key the menu is asking for, and it is gone | **lost** |
+| `[brand]welcome`, when the same file writes `[brand]…[/brand]` anywhere | the file's own style vocabulary | styled |
 | `\[ui]` (an odd number of backslashes) | escaped, printed as `[ui]` | escaped |
 | a >80-column literal through `rich.print` | re-folded when piped or redirected | wrapped |
 
@@ -64,6 +75,33 @@ fact decides everything a CLI can safely print:
 `rich.markup.RE_TAGS.pattern`, so if Rich ever changes the grammar the suite fails instead of the
 README quietly going stale. Every verdict is then checked against a live `Console`, because the
 regex alone cannot tell `\[ui]` (survives) from `[ui]` (does not).
+
+### Why a consumed tag is not always a finding
+
+The `styled` rows above all have their brackets eaten by Rich, and none of them loses a word the
+reader needed. That distinction is not decoration -- it was measured. Nine fresh default-branch trees
+(pdm, prefect, autogen, OpenHands, aider, textual, poetry, modelscope, NeMo) produced **34 `lost`
+tags under a rule that only asked "was the token consumed?"**, and all 34 were the author's own
+markup: `[primary]STATUS:[/] {text}` in pdm, `[bold red]Failed to evict pod: {e}` in prefect,
+`[observe]> Found mentioned issues: {x}[/observe]` in autogen's `_gitty.py`, `[b]The app returned:`
+in textual. `benchmarks/intent_demotions.py` reconstructs the three rules over one population and
+writes every demoted tag with the evidence that silenced it to
+`benchmarks/intent_demotions_2026-12-09.json`; across all twelve trees it demotes 1,329 tags, and
+not one of them loses a word written outside its brackets. On the noisy trees the ratio is the whole
+point: mcp-agent goes 430 consumed tags down to 25 findings, PraisonAI's legacy CLI 393 down to 21.
+
+A CI gate that starts by telling a maintainer to escape their styling gets its next report ignored,
+so the verdict asks a second question -- did the author mean markup? -- and accepts three pieces of
+evidence from the code: this literal closes the run, the same file pairs this name elsewhere, or the
+tag opens the line with its text glued to it under a name Rich parses as a style. With that rule the
+34 are silent, and the real ones still fire: 21 lost hints in `cli/legacy/` at PraisonAI
+`be03b2cef01c` (the base of #7185) and 0 on `main` today.
+
+The third piece of evidence is deliberately narrow, and a space is what makes it so. PraisonAI's own
+legacy menu writes `print("  [c] Continue anyway")` and `print("  [i] Ignore and add to .gitignore")`
+-- a leading tag, a name Rich parses as a style, and two letters the reader never saw. Requiring the
+styled text to be glued to its tag keeps `[bold red]Failed to evict` silent while those two menu
+letters stay findings. Both shapes are pinned in `tests/fixtures/bristles.py`, one line each.
 
 ## Which `print` this follows
 
@@ -88,6 +126,10 @@ the copy a pipe or a test harness reads, not the one a human watches.
 ## What it declines to report
 
 - the builtin `print` and `logging.*` -- no markup parser runs, nothing is lost;
+- a tag the author meant as markup: this literal closes its run, the same file pairs that name
+  elsewhere, or the tag opens the line with its text glued to it under a name Rich parses as a style
+  (see the styled rows of the table -- `[bold red]Failed to evict pod` loses no words, while
+  `  [c] Continue anyway` loses the letter);
 - a token whose span touches an f-string hole: `f"[{colour}]"` is not a static literal, and
   masking holes with anything that cannot be a style name invents a `MarkupError` the shipped code
   cannot raise (see `binding.HOLE_FILLER`);
@@ -101,25 +143,48 @@ False alarms cost review trust; misses cost nothing. Every one of those choices 
 ## Validated against
 
 `python -m rich_eaten_brackets` over the trees checked out on the machine this was written on
-(`benchmarks/brackets_sweep_2026-12-08.json` holds what `benchmarks/sweep_real.py` measured; every row
-carries the counts, the sink breakdown and a `provenance` field saying whether it is a git clone and at
-which commit, because a row from a stale clone is not a claim about today's upstream):
+(`benchmarks/brackets_sweep_2026-12-09c.json` holds what `benchmarks/sweep_real.py` measured; every
+row carries the counts, the sink breakdown and a `provenance` field saying whether it is a git clone
+and at which commit, because a row from a stale clone is not a claim about today's upstream. The
+`@ \`sha\`` rows are fresh default-branch tarballs pulled and pinned for this run):
 
 | tree | files scanned | lost | crash | wrapped |
 | --- | --- | --- | --- | --- |
-| mcp-agent (lastmile-ai, snapshot) | 596 | 26 | 1 | 4 |
+| mcp-agent (lastmile-ai) @ `f62d84935081` (upstream tip, re-pulled) | 596 | 25 | 1 | 4 |
 | deepeval (confident-ai) | 2132 | 1 | 0 | 23 |
 | crewai (clone @ `21f25b5ba`, 2026-10-25) | 1451 | 2 | 0 | 17 |
 | crewai devtools cli.py @ `f754383446` (blob read back from upstream) | 1 | 2 | 0 | 2 |
 | PraisonAI legacy CLI file | 7 | 21 | 0 | 19 |
-| PraisonAI `src` @ `c544e611d762` (tarball, after #7185/#7187/#7196/#7197 merged) | 4889 | 0 | 0 | 20 |
-| PraisonAI `src` @ `f11a4e58c4a0` (fresh tarball 2026-12-09, all four merged) | 4893 | 0 | 0 | 20 |
+| PraisonAI `cli/legacy` @ `be03b2cef01c` (the base of #7185) | 14 | 21 | 0 | 14 |
+| PraisonAI @ `f11a4e58c4a0` (all four merged) | 5732 | 0 | 0 | 20 |
+| autogen (microsoft) @ `8390985108cb` | 546 | 0 | 0 | 0 |
+| aider (Aider-AI) @ `5dc9490bb35f` | 147 | 0 | 0 | 0 |
+| textual (textualize) @ `5e5b7ef58b8c` | 987 | 0 | 0 | 0 |
+| poetry (python-poetry) @ `3e3f1827b91d` | 452 | 0 | 0 | 0 |
+| prefect (PrefectHQ) @ `a43c2c9be574` | 1962 | 0 | 0 | 2 |
+| pdm (pdm-project) @ `28a968968606` | 243 | 0 | 0 | 0 |
+| modelscope @ `d5e038e15ac9` | 3378 | 0 | 0 | 0 |
+| NeMo (NVIDIA) @ `013866a26c11` | 1717 | 0 | 0 | 0 |
+| OpenHands (All-Hands-AI) @ `866c20e34726` | 18 | 0 | 0 | 0 |
 | astrbot | 886 | 0 | 0 | 0 |
 | opentelemetry-python | 870 | 0 | 0 | 0 |
 | locust | 156 | 0 | 0 | 0 |
 | kombu (celery) | 195 | 0 | 0 | 0 |
 | botocore 1.44.20 | 292 | 0 | 0 | 0 |
 | aiohttp | 173 | 0 | 0 | 0 |
+
+The All-Hands-AI row is kept as measured rather than dropped, but it is a weak negative: that
+repo's default branch is TypeScript now (18 `.py` files left in the tarball), so it says nothing
+about Rich usage.
+
+The mcp-agent row is the one tree re-measured from upstream instead of trusted from a local snapshot
+(`benchmarks/mcp_agent_f62d84935081_scan.json` holds the run), and it shows both failure modes in a
+user-facing path. The REPL help that `mcp agent chat` prints is
+`/tools [server], /resources [server], /prompt <name> [args-json], /history [clear]`, and every
+argument placeholder in it is deleted before the user reads it: `/tools , /resources , /prompt <name> , /history `.
+The same repo's `examples/basic/streaming_demo/main.py:154` prints `" [/I]"` as an end-of-iteration
+marker, which is a closing tag Rich cannot match, so the demo raises `MarkupError` where it meant to
+print two characters.
 
 The zeros are the point of the negative rows: a project that does not print through Rich reports
 nothing, so the report can be added to CI without a wall of noise. The PraisonAI row is the defect
@@ -189,17 +254,22 @@ inventing them. It never edits a file, and it exits 1 when it finds one, so it c
 ## Tests
 
 ```bash
-python -m pytest                 # 102 passed, no install step needed
+python -m pytest                 # 113 passed, no install step needed
 ```
 
 `pyproject.toml` sets `pythonpath = ["src"]` for pytest, so that command works on a fresh clone.
 
 The suite is written against installed Rich, not against this package's own behaviour:
-`tests/test_grammar.py` measures every verdict table against a live `Console`,
+`tests/test_grammar.py` measures every verdict table against a live `Console` -- including the
+intent rows, where it asserts that a `styled` literal still prints every word outside its
+brackets -- and that `closers()` needs the opener in the same literal, so an orphan `[/ui]` stays a
+crash instead of quietly becoming evidence that `ui` is a style,
 `tests/fixtures/bristles.py` is a defect file that marks its own expected verdicts in comments so
 the scanner is graded against the fixture instead of a hand-kept table, and
 `tests/test_cli.py` covers `--json`, `--state`, `--explain`, `--max`, exit codes, and a Windows
-stdout set to `gbk`, and `tests/test_blind.py` grades the audit on a name-shaped guard, a
+stdout set to `gbk` -- and re-runs the scan behind the sample block above, so a quoted line that
+drifts from the tool fails the suite: a README gone stale about markup is the same bug this tool
+reports in someone else's CLI. `tests/test_blind.py` grades the audit on a name-shaped guard, a
 rule-shaped guard, a guard that lists nothing, a guard whose table is built by an f-string over a
 literal tuple (and one over a parameter), and a copy that only another file asserts on. Everything
 passes on Python 3.12 with rich 14.3.4 and on Python 3.11 with

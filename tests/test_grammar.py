@@ -126,3 +126,70 @@ def test_escape_helper_from_rich_round_trips():
     for text in LOST + KEPT:
         escaped = rich_markup.escape(text)
         assert re.sub(r"\\\[(?=[a-z#/@])", "[", escaped) == text or text == escaped
+
+
+# --------------------------------------------------------------------- intent, not just grammar
+# Rich eats every one of these tags, and only the second group eats a word the reader needed.
+MARKUP_INTENT = [
+    "[bold red]Failed to evict pod: boom",   # a leading style: the run bleeds, the sentence stays
+    "[b]The app returned:",
+    "[primary]STATUS:[/] ok",                # closed by the [/] shorthand
+    "[observe]found it[/observe]",           # closed by name, and not a builtin style at all
+]
+LOST_WORDS = [
+    "[ui]",
+    "press [c] to continue",                 # a menu letter mid-sentence, even though [c] is a style
+    "  [c] Continue anyway",                 # the same name leading, but set off: a key, not a run
+    "install pkg[extra] now",
+    "continue? [y]/[n]",
+]
+
+
+def _bare_words(markup):
+    """The words outside any bracket pair -- what a reader must still be able to read."""
+    return [w for w in re.findall(r"[A-Za-z]{3,}", re.sub(r"\[[^\]]*\]", "", markup))]
+
+
+def test_a_tag_that_loses_no_words_is_not_reported_as_a_lost_bracket():
+    for markup in MARKUP_INTENT:
+        verdicts, error = grammar.classify(markup)
+        assert error is None and verdicts, markup
+        assert {v["state"] for v in verdicts} == {"styled"}, (markup, verdicts)
+        out = grammar.render(markup)
+        missing = [w for w in _bare_words(markup) if w not in out]
+        assert not missing, (markup, out, missing)
+
+
+def test_a_tag_that_eats_a_word_is_still_reported():
+    for markup in LOST_WORDS:
+        verdicts, _error = grammar.classify(markup)
+        lost = [v["name"] for v in verdicts if v["state"] == "lost"]
+        assert lost, (markup, verdicts)
+        out = grammar.render(markup)
+        for name in lost:
+            assert f"[{name}]" not in out, (markup, out)
+
+
+def test_a_space_is_what_separates_a_style_run_from_a_key_to_press():
+    """Measured on PraisonAI's legacy menu: the same `[c]` is styled or lost by one character."""
+    assert grammar.classify("[c]The app returned")[0][0]["state"] == "styled"
+    assert grammar.classify("  [c] Continue anyway")[0][0]["state"] == "lost"
+    assert grammar.classify("[c]The app returned")[0][0]["unclosed"] is True
+
+
+def test_the_unclosed_flag_only_marks_the_style_that_runs_to_the_end_of_the_line():
+    assert grammar.classify("[bold red]boom")[0][0]["unclosed"] is True
+    assert grammar.classify("[bold red]boom[/bold red]")[0][0]["unclosed"] is False
+
+
+def test_closers_needs_the_opener_in_the_same_literal():
+    """An orphan `[/ui]` is the crash this tool reports, not proof that ui is one of the styles."""
+    assert grammar.closers("done [/ui]") == set()
+    assert grammar.closers("[ui]x[/ui]") == {"ui"}
+    assert grammar.closers("[/ui] [/bold]") == set()
+
+
+def test_a_vocabulary_name_is_demoted_and_an_unknown_one_is_not():
+    assert grammar.classify("[thinking]Assessing issue", vocabulary={"thinking"})[0][0]["state"] \
+        == "styled"
+    assert grammar.classify("[thinking]Assessing issue")[0][0]["state"] == "lost"

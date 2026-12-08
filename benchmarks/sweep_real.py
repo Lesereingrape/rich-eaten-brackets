@@ -25,9 +25,42 @@ TREES = {
         "D:/githubPR&Project/work/scratch/crew/upstream_pinned",
     "astrbot": "D:/githubPR&Project/work/repos/astrbot",
     "PraisonAI legacy CLI file": "D:/githubPR&Project/work/scratch/praison_final",
+    # Fresh default-branch tarballs pulled for the intent-rule refinement, each pinned to the tip
+    # it was measured at (see TIPS): these are the trees where the old rule cried styling.
+    "pdm (pdm-project)": "D:/githubPR&Project/work/scratch/sweep10/xpdm",
+    "prefect (PrefectHQ)": "D:/githubPR&Project/work/scratch/sweep10/xprefect",
+    "autogen (microsoft)": "D:/githubPR&Project/work/scratch/sweep10/xautogen",
+    "OpenHands (All-Hands-AI)": "D:/githubPR&Project/work/scratch/sweep10/xOpenHands",
+    "aider (Aider-AI)": "D:/githubPR&Project/work/scratch/sweep10/xaider",
+    "textual (textualize)": "D:/githubPR&Project/work/scratch/sweep10/xtextual",
+    "poetry (python-poetry)": "D:/githubPR&Project/work/scratch/sweep10/xpoetry",
+    "modelscope": "D:/githubPR&Project/work/scratch/sweep10/xmodelscope",
+    "NeMo (NVIDIA)": "D:/githubPR&Project/work/scratch/sweep10/xNeMo",
+    # The defect class in its native shape: #7185's own base commit, and main after all four merges.
+    "PraisonAI cli/legacy @ be03b2ce (base of #7185)":
+        "D:/githubPR&Project/work/scratch/sweep10/base_legacy",
+    "PraisonAI main @ f11a4e58 (after #7185/#7187/#7196/#7197)":
+        "D:/githubPR&Project/work/scratch/pmain2/MervinPraison-PraisonAI-f11a4e5",
+}
+
+# The commit each tarball snapshot came from, so a row is a claim about a sha and not about "HEAD".
+TIPS = {
+    "pdm (pdm-project)": "28a968968606",
+    "prefect (PrefectHQ)": "a43c2c9be574",
+    "autogen (microsoft)": "8390985108cb",
+    "OpenHands (All-Hands-AI)": "866c20e34726",
+    "aider (Aider-AI)": "5dc9490bb35f",
+    "textual (textualize)": "5e5b7ef58b8c",
+    "poetry (python-poetry)": "3e3f1827b91d",
+    "modelscope": "d5e038e15ac9",
+    "NeMo (NVIDIA)": "013866a26c11",
+    "PraisonAI cli/legacy @ be03b2ce (base of #7185)": "be03b2cef01c",
+    "PraisonAI main @ f11a4e58 (after #7185/#7187/#7196/#7197)": "f11a4e58c4a0",
 }
 
 NOTES = {
+    "OpenHands (All-Hands-AI)": "the default branch is TypeScript now (18 .py files left), so this "
+        "row says nothing about Rich usage; kept to record what was measured rather than dropped",
     "mcp-agent (lastmile-ai, snapshot)": "zipball of the default branch fetched for this sweep; "
         "lastmile-ai/mcp-agent has had no release activity since 2026-01-25, so re-check before "
         "acting on the row",
@@ -82,6 +115,7 @@ for label, root in TREES.items():
                                  "after": (f.get("after") or "")[:90], "stderr": f["stderr"]})
     out["trees"].append({"repo": label, "root": root, "files_scanned": scanned,
                         "note": NOTES.get(label),
+                        "upstream_tip": TIPS.get(label),
                         "provenance": provenance(root),
                         "by_state": rows, "lost_by_sink": sinks,
                         "files_with_findings": len({f["path"] for f in findings}),
@@ -89,7 +123,12 @@ for label, root in TREES.items():
     print(f"{label:28s} {scanned:6d} files  lost={rows['lost']:4d} crash={rows['crash']:3d} "
           f"wrapped={rows['wrapped']:3d}  sinks={sinks}")
 
-dest = os.path.join(os.path.dirname(os.path.abspath(__file__)), "brackets_sweep_2026-12-08.json")
+dest = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                    sys.argv[1] if len(sys.argv) > 1 else "brackets_sweep_2026-12-08.json")
+for row in out["trees"]:
+    # a shipped artifact names the tree it measured, not the folder on the machine that ran it
+    if row.get("root"):
+        row["root"] = os.path.basename(row["root"].rstrip("/"))
 os.makedirs(os.path.dirname(dest), exist_ok=True)
 with open(dest, "w", encoding="utf-8") as fh:
     json.dump(out, fh, indent=1, ensure_ascii=False)

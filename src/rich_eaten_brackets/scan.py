@@ -51,6 +51,20 @@ def _snippet(text, mask, span, width=60):
     return shown[:width] + "..." if len(shown) > width else shown
 
 
+def markup_vocabulary(tree):
+    """Names this file opens *and* closes as a pair, anywhere: its own style vocabulary.
+
+    ``[thinking]Assessing issue`` on one line is the author's markup when the same file writes
+    ``[thinking]...[/thinking]`` on the next. A theme style name is invisible to a static scan, so
+    this is how the intent gets recovered without guessing at the name itself.
+    """
+    vocab = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Constant) and isinstance(node.value, str):
+            vocab.update(grammar.closers(node.value))
+    return vocab
+
+
 def scan_file(path):
     """Findings for one file: literal brackets Rich deletes, and closers that crash it."""
     try:
@@ -62,12 +76,13 @@ def scan_file(path):
             tree = ast.parse(source)
     except (SyntaxError, UnicodeDecodeError, OSError):
         return []
+    vocabulary = markup_vocabulary(tree)
     findings = []
     for lineno, call, sink, scope in binding.sinks(tree):
         kind, text, mask = binding.message_of(call)
         if kind == "dynamic" or not text:
             continue
-        verdicts, error = grammar.classify(text)
+        verdicts, error = grammar.classify(text, vocabulary)
         if error:
             # One finding per call: the message cannot be printed at all. But when a closer
             # contains an f-string hole, the opener it needs may be interpolated too, so the
@@ -97,8 +112,8 @@ def scan_file(path):
                 "state": verdict["state"],
                 "stderr": binding.is_stderr(call),
                 "literal": kind == "literal",
-                "why": "Rich deletes the tag: the name is not a style this literal closes, so "
-                       "the reader loses the text",
+                "why": "Rich deletes the tag: the name parses as no style, this file never closes "
+                       "it, and the reader loses the text",
                 "source": _snippet(text, mask, span),
             })
         if kind == "literal":

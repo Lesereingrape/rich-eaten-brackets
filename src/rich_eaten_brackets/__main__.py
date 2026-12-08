@@ -66,7 +66,9 @@ def main(argv=None):
     args = ap.parse_args(argv)
 
     if args.explain:
-        probes = ["[ui]", "[Errno 2]", "[X]", "[c]", "[/ui]", "\\[ui]", "[bold]x[/bold]"]
+        probes = ["[ui]", "[Errno 2]", "[X]", "[c]", "[/ui]", "\\[ui]", "[bold]x[/bold]",
+                  "[bold red]Failed to evict", "press [c] to continue", "[theme]x[/theme]",
+                  "  [c] Continue anyway"]
         for probe in probes:
             verdicts, error = grammar.classify(probe)
             states = ",".join(f"{v['name']}={v['state']}" for v in verdicts) or "nothing"

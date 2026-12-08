@@ -9,6 +9,12 @@ sync -- add a defect here and the suite demands it be found:
     #! wrapped        the scanner reports an 80-column re-fold on this line
     #! none           the scanner reports nothing on this line
 
+A tag the author meant as markup is silent too, and there are three ways the file says so: the
+literal closes the run (its own closer, or the `[/]` shorthand), the same file pairs that name
+elsewhere, or the tag opens the message with its text glued to it under a name Rich parses as a
+style. Nothing there is reported because nothing there loses a word. A tag set off from its text
+by a space is not that third shape -- that is the key the reader is being told to press.
+
 Rich is not installed to read this file: it is scanned as source text.
 """
 
@@ -26,7 +32,7 @@ print("usage: tool [args...] then [name]")                      #! lost[args...]
 print("metrics at [metrics-json] are gone")                      #! lost[metrics-json]
 print("run pip install pkg[extra] here")                        #! lost[extra]
 print(f"step {i} of [total] done")                              #! lost[total]
-print("[bold]saved without a closer")                           #! lost[bold]
+print("[bold]styled and left unclosed")                         #! none  (opens the message: markup)
 print("[ui]", file=sys.stderr)                                  #! lost[ui]
 
 # ------------------------------------------------------- the same defect through a Console
@@ -37,6 +43,11 @@ Console().print("short|all: [short|all]")                       #! lost[short|al
 print("[X] [4] [*] [--flag] [Errno 2] ['a', 'b']")              #! none
 print("[Y]/[N]? [1m]")                                          #! none
 print("[green]ok[/green] and [dim]x[/]")                        #! none
+print("[brand]closed run[/brand] reads normally")               #! none
+print("[brand]unclosed run, same name")                         #! none  (the pair above is the evidence)
+print("visit the [brenda] page now")                            #! lost[brenda]
+print("[b]The app returned nothing")                            #! none  (glued: a style run)
+print("  [c] Continue anyway")                                  #! lost[c]
 print("\\[ui] prints literally")                                #! none
 print(message)                                                  #! none
 print(f"[{colour}]chosen[/{colour}] back")                      #! none

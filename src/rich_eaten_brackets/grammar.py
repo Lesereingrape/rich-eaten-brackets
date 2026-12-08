@@ -13,6 +13,11 @@ disappears exactly like ``[bold]`` does.
 Everything here is measured against a live ``Console`` (``render``), because the regex
 alone does not say what survives: escaping (``\\[ui]``) matches the regex too and is
 supposed to survive.
+
+Rendering is not the whole question though. ``[bold red]Failed to evict`` and ``pkg[extra]`` both
+lose their brackets to the parser, and only one of them loses a word the reader needed -- so a
+verdict also asks whether the author *meant* markup, from the closers in the literal and the style
+vocabulary the file itself uses. A tool that reports styling as a defect gets its findings ignored.
 """
 
 import io
@@ -71,15 +76,38 @@ def render_error(markup):
     return None
 
 
-def classify(markup):
+def closes_after(markup, span, name):
+    """Whether the author closed this run themselves: ``[/name]`` or the ``[/]`` shorthand."""
+    tail = markup[span[1]:]
+    return f"[/{name}]" in tail or "[/]" in tail
+
+
+def closers(markup):
+    """Names this literal opens *and* closes.
+
+    The opener has to be there too: a lone ``[/ui]`` is the crash this tool reports, not evidence
+    that ``ui`` is one of the file's styles. Requiring the pair is what keeps ``print("[ui]")`` in
+    the same file as ``print("done [/ui]")`` a finding.
+    """
+    return {m.group("n") for m in _CLOSER.finditer(markup) if f"[{m.group('n')}]" in markup}
+
+
+def classify(markup, vocabulary=frozenset()):
     """Tag-by-tag verdict for a literal a Rich sink is about to print.
 
     Returns a list of dicts with ``name``, ``span``, ``escaped`` and one of these
     ``state`` values:
 
     ``styled``
-        Rich parses the name and the same literal closes the run (``[/name]`` or the
-        ``[/]`` shorthand) -- the tag disappearing is the point of writing it.
+        The author meant markup here, so the tag vanishing is the point of writing it. Three
+        pieces of evidence count, all of them from the code rather than from a guess about the
+        name: this literal closes the run (``[/name]``, or the ``[/]`` shorthand, after the tag),
+        the file closes ``name`` as a pair somewhere else (``vocabulary``), or the tag **opens**
+        the message with its text glued to it and Rich parses the name as a style -- the leading
+        ``[bold red]Failed to …`` shape, where the style runs to the end of the line. ``unclosed``
+        marks that last case, the one where a reader might have wanted a closer. A tag set off
+        from its text by a space (``[c] Continue anyway``) is not that shape: it is the key the
+        user is being told to press, so losing it is the defect.
     ``escaped``
         Already backslash-escaped, prints literally.
     ``lost``
@@ -89,8 +117,6 @@ def classify(markup):
         every tag in it is marked ``crash``: nothing in that ``print`` reaches the screen, so
         the state belongs to the call rather than to the token.
     """
-    closers = {m.group("n") for m in _CLOSER.finditer(markup)}
-    close_all = "[/]" in markup
     error = render_error(markup)
     out = render(markup) if error is None else ""
     verdicts = []
@@ -103,8 +129,16 @@ def classify(markup):
             continue
         if name.startswith("/"):
             continue
-        if parses_as_style(name) and (close_all or name in closers):
-            verdicts.append({"span": span, "name": name, "escaped": False, "state": "styled"})
+        closed = closes_after(markup, span, name) or name in vocabulary
+        # A menu letter and a style tag are the same characters; the layout tells them apart. A
+        # style run has its text glued to the tag (`[bold]The app returned:`), while a key the
+        # reader is asked to press is set off by a space (`[c] Continue anyway`) -- and in that
+        # second shape the letter is exactly the word the reader needed.
+        leading = not markup[:span[0]].strip()
+        glued = not markup[span[1]:span[1] + 1].isspace()
+        if closed or (leading and glued and parses_as_style(name)):
+            verdicts.append({"span": span, "name": name, "escaped": False, "state": "styled",
+                             "unclosed": not closed})
             continue
         state = "kept" if f"[{name}]" in out else "lost"
         verdicts.append({"span": span, "name": name, "escaped": escaped, "state": state})

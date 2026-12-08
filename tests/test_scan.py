@@ -61,6 +61,18 @@ def test_the_scanner_matches_its_answer_key_exactly():
     assert not got, f"findings on unmarked lines: {got}"
 
 
+def marked(state, token=None):
+    """The fixture line carrying this expectation.
+
+    Line numbers are read out of the answer key instead of being written here, so adding a case to
+    ``bristles.py`` shifts the file without staling every test that quotes it.
+    """
+    hits = [lineno for lineno, wants in answer_key().items()
+            if any(s == state and (token is None or t == f"[{token}]") for s, t in wants)]
+    assert len(hits) == 1, (state, token, hits)
+    return hits[0]
+
+
 def test_every_finding_names_its_sink_and_a_reason_a_reviewer_can_check():
     for f in scan_file(BRISTLES):
         assert f["sink"] in {"print", "log.print", "Console().print"}, f["sink"]
@@ -68,11 +80,11 @@ def test_every_finding_names_its_sink_and_a_reason_a_reviewer_can_check():
         if f["state"] == "lost":
             # an f-string message has no literal to quote, so "before" is only offered for literals
             assert (f["before"] is not None) == f["literal"], f
-    assert {f["line"] for f in scan_file(BRISTLES) if f["stderr"]} == {30}
+    assert {f["line"] for f in scan_file(BRISTLES) if f["stderr"]} == {marked("lost", "ui")}
 
 
 def test_the_after_string_is_what_rich_actually_prints():
-    hit = [f for f in scan_file(BRISTLES) if f["line"] == 23][0]
+    hit = [f for f in scan_file(BRISTLES) if f["line"] == marked("lost", "crewai")][0]
     assert hit["before"] == "install the [crewai] package first"
     assert "[crewai]" not in hit["after"]
     assert "install the" in hit["after"] and "package first" in hit["after"]
@@ -111,7 +123,7 @@ def test_the_four_spellings_and_the_orphan_closer_in_the_shadowed_fixture():
 
 def test_two_tokens_on_one_line_quote_the_same_whole_line():
     """A window around the token cut words in half; the line does not."""
-    hits = [f for f in scan_file(BRISTLES) if f["line"] == 24]
+    hits = [f for f in scan_file(BRISTLES) if f["line"] == marked("lost", "y")]
     assert [f["token"] for f in hits] == ["[y]", "[n]"]
     assert {f["source"] for f in hits} == {"continue? [y]/[n]"}
 
@@ -146,9 +158,53 @@ def test_unreadable_sources_are_skipped_not_fatal(tmp_path):
 
 
 def test_summarize_counts_files_and_states(tmp_path):
-    (tmp_path / "x.py").write_text("from rich import print\nprint('[a]')\nprint('[b]')", encoding="utf-8")
+    (tmp_path / "x.py").write_text(
+        "from rich import print\nprint('a [ui] b')\nprint('c [crewai] d')", encoding="utf-8")
     counts = summarize(scan_tree(str(tmp_path)), scanned=7)
     assert counts == {"lost": 2, "files": 1, "scanned": 7}
+
+
+# ------------------------------------------------------- intent: markup is not a lost word
+
+def test_a_leading_style_tag_needs_no_closer_to_be_markup(tmp_path):
+    """`[bold red]Failed to evict pod` is how a CLI writes colour: the sentence survives whole."""
+    src = "from rich import print\nprint('[bold red]Failed to evict pod: boom')"
+    (tmp_path / "x.py").write_text(src, encoding="utf-8")
+    assert scan_file(str(tmp_path / "x.py")) == []
+    # the same name in the middle of a sentence is not a style the author opened the line with
+    (tmp_path / "y.py").write_text("from rich import print\nprint('see [bold] for bold text')",
+                                   encoding="utf-8")
+    assert [f["token"] for f in scan_file(str(tmp_path / "y.py"))] == ["[bold]"]
+    # ... and a leading tag set off by a space is a key the menu asks for, not a style run
+    (tmp_path / "z.py").write_text("from rich import print\nprint('  [c] Continue anyway')",
+                                   encoding="utf-8")
+    assert [f["token"] for f in scan_file(str(tmp_path / "z.py"))] == ["[c]"]
+
+
+def test_a_name_the_file_pairs_elsewhere_is_its_own_vocabulary(tmp_path):
+    """Measured on microsoft/autogen's `gitty` sample: 18 findings, all of them the author's tags."""
+    (tmp_path / "x.py").write_text(
+        "from rich import print\n"
+        "print('[thinking]Fetching issues...[/thinking]')\n"
+        "print('[thinking]Assessing issue 12 for repository a/b....')", encoding="utf-8")
+    assert scan_file(str(tmp_path / "x.py")) == []
+
+
+def test_an_orphan_closer_is_a_crash_not_evidence_of_a_style(tmp_path):
+    """`print('done [/ui]')` must not retire `print('pip install pkg[ui]')` in the same file."""
+    (tmp_path / "x.py").write_text(
+        "from rich import print\nprint('done [/ui]')\nprint('pip install pkg[ui] now')",
+        encoding="utf-8")
+    found = scan_file(str(tmp_path / "x.py"))
+    assert [(f["state"], f["line"]) for f in found] == [("crash", 2), ("lost", 3)]
+
+
+def test_a_closed_run_is_markup_even_when_rich_cannot_parse_the_name(tmp_path):
+    """Theme styles live in the project's own Console, which no static scan can see."""
+    (tmp_path / "x.py").write_text(
+        "from rich.console import Console\nc = Console()\n"
+        "c.print('[primary]STATUS:[/] ok')\nc.print('[observe]found it[/observe]')", encoding="utf-8")
+    assert scan_file(str(tmp_path / "x.py")) == []
 
 
 def test_a_scanned_files_own_bad_escapes_do_not_spew_warnings(tmp_path, recwarn):

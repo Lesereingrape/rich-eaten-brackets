@@ -23,7 +23,9 @@ def test_default_report_names_the_file_line_sink_and_token(capsys):
     code, out = run(capsys, BRISTLES)
     assert code == 1                                   # findings present -> non-zero for CI
     rel = os.path.relpath(BRISTLES).replace(os.sep, "/")
-    assert f"{rel}:23: print deletes [crewai]" in out
+    with open(BRISTLES, encoding="utf-8") as handle:
+        line = 1 + next(i for i, text in enumerate(handle) if "install the [crewai]" in text)
+    assert f"{rel}:{line}: print deletes [crewai]" in out
     assert "install the [crewai] package first" in out
     assert "raises on an unmatched closing tag" in out
     assert "re-folds" not in out                       # the default report is lost + crash only
@@ -56,14 +58,14 @@ def test_the_tail_line_counts_what_was_scanned_not_what_was_printed(capsys):
     _, out = run(capsys, FIXTURES)
     tail = out.strip().splitlines()[-1]
     assert tail.startswith("scanned 4 files -> ")
-    assert "lost=21 crash=3 wrapped=2" in tail, tail
+    assert "lost=22 crash=3 wrapped=2" in tail, tail
     assert "in 3 files" in tail, tail
 
 
 def test_max_caps_the_printed_findings_without_lying_about_the_total(capsys):
     _, out = run(capsys, FIXTURES, "--max", "3")
     assert out.count("deletes [") == 3
-    assert "lost=21" in out
+    assert "lost=22" in out
 
 
 def test_state_selects_the_verdicts_that_are_reported(capsys):
@@ -88,11 +90,11 @@ def test_a_clean_tree_exits_zero(capsys):
 def test_json_is_machine_readable_and_carries_the_summary(capsys):
     _, out = run(capsys, BRISTLES, "--json")
     doc = json.loads(out)
-    assert doc["summary"] == {"lost": 12, "crash": 2, "wrapped": 1, "files": 1, "scanned": 1}
+    assert doc["summary"] == {"lost": 13, "crash": 2, "wrapped": 1, "files": 1, "scanned": 1}
     assert {f["state"] for f in doc["findings"]} == {"lost", "crash"}   # default states
     every = json.loads(run(capsys, BRISTLES, "--json", "--state", "all")[1])
     assert {f["state"] for f in every["findings"]} == {"lost", "crash", "wrapped"}
-    hit = [f for f in doc["findings"] if f["line"] == 30][0]
+    hit = [f for f in doc["findings"] if f["token"] == "[ui]"][0]
     assert hit["stderr"] is True and hit["token"] == "[ui]"
     assert json.dumps(doc)                                    # serializable end to end
 
@@ -100,7 +102,7 @@ def test_json_is_machine_readable_and_carries_the_summary(capsys):
 def test_json_reports_only_the_selected_states(capsys):
     doc = json.loads(run(capsys, BRISTLES, "--json", "--state", "crash")[1])
     assert [f["state"] for f in doc["findings"]] == ["crash", "crash"]
-    assert doc["summary"]["lost"] == 12                        # the summary counts everything found
+    assert doc["summary"]["lost"] == 13                        # the summary counts everything found
 
 
 def test_explain_prints_the_rule_not_a_scan(capsys):
@@ -134,3 +136,21 @@ def test_a_non_ascii_message_survives_a_chinese_windows_console(tmp_path):
     assert proc.returncode == 1, proc.stderr
     assert "deletes [ui]" in proc.stdout
     assert "Traceback" not in proc.stderr, proc.stderr
+
+
+def test_the_readme_sample_still_matches_a_real_run(capsys):
+    """The README quotes a run; a doc that drifts from the tool is the defect this tool exists to catch."""
+    block = os.path.join(ROOT, "README.md")
+    with open(block, encoding="utf-8") as fh:
+        text = fh.read()
+    marker = "$ rich-eaten-brackets tests/fixtures/bristles.py\n"
+    assert marker in text, "the README's sample command line changed shape"
+    quoted = text.split(marker, 1)[1].split("```", 1)[0].splitlines()
+    code, out = run(capsys, BRISTLES)
+    assert code == 1
+    for line in quoted:
+        if not line.strip():
+            continue
+        # the README prints the tree-relative path; a test run's cwd may not be the tree root
+        needle = line.rsplit("bristles.py", 1)[-1] if "bristles.py" in line else line
+        assert needle in out, f"README line no longer in the live report: {line!r}"
