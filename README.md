@@ -10,9 +10,13 @@ that was passed to `print`, not on what came out of the terminal.
 reports the brackets a user will lose -- with the line it printed and the line the user sees.
 
 ```bash
-pip install rich-eaten-brackets
+pipx install git+https://github.com/Lesereingrape/rich-eaten-brackets.git
 rich-eaten-brackets src/                     # or: python -m rich_eaten_brackets [path ...]
 ```
+
+Not on PyPI yet -- `pip install rich-eaten-brackets` 404s, so the git URL above is the install path,
+and it is what the `pip install` line in CI would use. A clone needs no install step at all:
+`python -m pytest` runs against `src/` (see "Tests").
 
 ## What a finding looks like
 
@@ -109,6 +113,7 @@ which commit, because a row from a stale clone is not a claim about today's upst
 | crewai devtools cli.py @ `f754383446` (blob read back from upstream) | 1 | 2 | 0 | 2 |
 | PraisonAI legacy CLI file | 7 | 21 | 0 | 19 |
 | PraisonAI `src` @ `c544e611d762` (tarball, after #7185/#7187/#7196/#7197 merged) | 4889 | 0 | 0 | 20 |
+| PraisonAI `src` @ `f11a4e58c4a0` (fresh tarball 2026-12-09, all four merged) | 4893 | 0 | 0 | 20 |
 | astrbot | 886 | 0 | 0 | 0 |
 | opentelemetry-python | 870 | 0 | 0 | 0 |
 | locust | 156 | 0 | 0 | 0 |
@@ -139,36 +144,52 @@ python -m rich_eaten_brackets --blind src
 
 A bracket fix usually lands with a test that lists the literals it protects:
 `assert "praisonai\\[api]" in hint`. That shape holds only until somebody prints a new one. The
-flag answers, without running anything, which escaped brackets in markup sinks no test file in the
-repo mentions by name -- the difference between a *name-shaped* guard (a list of literals, blind to
-tomorrow's code) and a *rule-shaped* one (render the string, require the bracket to survive).
+flag answers, without running anything, **how** each escaped bracket in a markup sink is watched --
+`guarded` (a test asserts on a copy of that exact message), `named` (a test writes the bracket name
+but asserts on nothing that wide), or unwatched -- which is the difference between a *rule-shaped*
+guard (render the string, require the bracket to survive) and a *name-shaped* one that only covers
+the day it was written.
 
-Measured on PraisonAI `main` at `c544e611d762`. [PR #7185](https://github.com/MervinPraison/PraisonAI/pull/7185)
-and #7187 fixed the legacy CLI and the approval dialog; #7196 landed the 26 escaped wrapper-CLI
-install hints plus the name-shaped guard that watches them:
+Measured on PraisonAI `main` at `f11a4e58c4a0`, a fresh tarball taken after
+[#7185](https://github.com/MervinPraison/PraisonAI/pull/7185), #7187, #7196 and #7197 all merged
+(each PR's reviewed file blobs are byte-identical to what `main` carries today, and the re-scan
+still reports 0 lost / 0 crash; `benchmarks/brackets_sweep_2026-12-09.json` carries the tarball's
+sha256 and a verdict row per site):
 
 ```
-src: 56 escaped sites in the markup sinks, 2809 test files, names they name: 259 names
-  11 unwatched sites, 5 names: agno, autogen, crewai,autogen, openai-agents, train
+src: 56 escaped sites in the markup sinks, 2812 test files, 897 literals they assert on, names they name: 259 names
+  52 guarded by an assertion on the message (50 of them by a test that also names this file), 0 named without one
+  4 unwatched sites, 2 names: crewai,autogen, train
   unwatched praisonai-code/praisonai_code/cli/legacy/praison_ai.py:708: print escapes [train] ...
 ```
 
-All 11 sit in the two `cli/legacy/` modules (9 in `praison_ai.py`, 2 in `direct_prompt.py`), which
-were escaped before those PRs and are named by no test -- correct today, unprotected against the next
-refactor. None of the hints the merged PRs fixed appear: of the 25 escaped sites the scanner can
-attribute inside those nine modules, 0 are unwatched. (25, not 26: one hint lives in
-`def _run_aiui_dashboard(port, host, console)`, where `console` arrives as a parameter, and the
-scanner declines to claim a sink it cannot prove is Rich's -- see below.)
+The four are the two `praisonai[train]` hints and the two `praisonai-frameworks[crewai,autogen]`
+hints in the two `cli/legacy/` modules -- escapes that predate those PRs, correct today, and named by
+no test. Two more (`direct_prompt.py:1357` and `:1358`) are `guarded` in the loose sense only: the
+identical text is asserted for `praison_ai.py`, so the audit counts it but says 50-in-place-out-of-52
+rather than crediting a guard with a file it never names. One merged hint is not among the 56 sites at
+all: it lives in `def _run_aiui_dashboard(port, host, console)`, where `console` arrives as a
+parameter, and the scanner declines to claim a sink it cannot prove is Rich's (see
+"What this does not claim").
 
-`--blind` reads a whole repo, so its comparison is deliberately coarse: a name counts as watched if
-it appears in any string constant in any `test*` file or `tests/` directory, which under-reports
-blind spots rather than inventing them. It never edits a file, and it exits 1 when it finds one, so
-it can gate CI.
+The first version of this flag reported **11** unwatched sites on this tree and was wrong about six
+of them. PraisonAI's merged guard builds its table with
+`f'pip install "praisonai-frameworks[{extra}]"' for extra in ("crewai", "autogen", ...)`, so the
+bracket name appears inside brackets in neither string, and a scan of bracket-shaped constants alone
+could not see the assertion. Expanding an f-string against the tuple the same file iterates fixes
+that -- and only against a tuple the file actually lists: an f-string whose table arrives as a
+parameter stays unwatched, because guessing a hole is how an audit starts calling blind spots
+covered. The f-string's own fragments are excluded too, since `pip install 'proj[` is a substring of
+every install hint in any project.
+
+`--blind` reads a whole repo, so its comparison is deliberately coarse: an assertion counts for a
+site even when the guarding test lives elsewhere, which under-reports blind spots rather than
+inventing them. It never edits a file, and it exits 1 when it finds one, so it can gate CI.
 
 ## Tests
 
 ```bash
-python -m pytest                 # 96 passed, no install step needed
+python -m pytest                 # 102 passed, no install step needed
 ```
 
 `pyproject.toml` sets `pythonpath = ["src"]` for pytest, so that command works on a fresh clone.
@@ -179,7 +200,9 @@ The suite is written against installed Rich, not against this package's own beha
 the scanner is graded against the fixture instead of a hand-kept table, and
 `tests/test_cli.py` covers `--json`, `--state`, `--explain`, `--max`, exit codes, and a Windows
 stdout set to `gbk`, and `tests/test_blind.py` grades the audit on a name-shaped guard, a
-rule-shaped guard, and a guard that lists nothing. Everything passes on Python 3.12 with rich 14.3.4 and on Python 3.11 with
+rule-shaped guard, a guard that lists nothing, a guard whose table is built by an f-string over a
+literal tuple (and one over a parameter), and a copy that only another file asserts on. Everything
+passes on Python 3.12 with rich 14.3.4 and on Python 3.11 with
 rich 15.0.0; the escape-shape test reads the interpreter's warning category rather than hard-coding
 it, because 3.12 promoted `invalid escape sequence` from `DeprecationWarning` to `SyntaxWarning`
 while Rich's rendering of `\[ui]` never changed.

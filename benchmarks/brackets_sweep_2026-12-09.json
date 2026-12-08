@@ -1,0 +1,576 @@
+{
+ "generated": "2026-12-08T19:19:00Z",
+ "repo": "MervinPraison/PraisonAI",
+ "provenance": {
+  "kind": "tarball",
+  "sha": "f11a4e58c4a07de41cdbdad7e870044ca152b6c5",
+  "how": "GET /repos/MervinPraison/PraisonAI/tarball/<sha> of main, extracted, scanned",
+  "tarball_bytes": 39214659,
+  "tarball_sha256": "e8f11e6f6abbcbc8ecf7407d59665ead4f5b68837be11761909ff58db7a309aa",
+  "rich": "14.3.4",
+  "python": "3.12.10"
+ },
+ "scan": {
+  "root": "src",
+  "files_scanned": 4893,
+  "by_state": {
+   "wrapped": 20
+  },
+  "files_with_findings": 9,
+  "examples": [
+   {
+    "path": "src/praisonai/praisonai/cli/commands/app.py",
+    "line": 82,
+    "sink": "console.print",
+    "token": null,
+    "state": "wrapped",
+    "stderr": false,
+    "literal": true,
+    "why": "rich.print has no soft_wrap, so a redirected copy of this message re-folds at 80 columns",
+    "source": "[yellow]--reload requested; note auto-reload is not supporte"
+   },
+   {
+    "path": "src/praisonai/praisonai/cli/legacy/direct_prompt.py",
+    "line": 825,
+    "sink": "print",
+    "token": null,
+    "state": "wrapped",
+    "stderr": false,
+    "literal": true,
+    "why": "rich.print has no soft_wrap, so a redirected copy of this message re-folds at 80 columns",
+    "source": "[bold yellow]⚠ --sandbox is not enforced here; commands run "
+   },
+   {
+    "path": "src/praisonai/praisonai/cli/legacy/interactive_legacy.py",
+    "line": 601,
+    "sink": "console.print",
+    "token": null,
+    "state": "wrapped",
+    "stderr": false,
+    "literal": true,
+    "why": "rich.print has no soft_wrap, so a redirected copy of this message re-folds at 80 columns",
+    "source": "[cyan][PLAN] Plan mode enabled — read-only. Writes/edits/com"
+   }
+  ]
+ },
+ "blind": {
+  "sites": 56,
+  "test_files": 2812,
+  "guard_literals": 897,
+  "asserted_names": 259,
+  "guarded": 52,
+  "guarded_in_place": 50,
+  "named": 0,
+  "unwatched": 4,
+  "unwatched_names": [
+   "crewai,autogen",
+   "train"
+  ],
+  "per_site": [
+   {
+    "file": "src/praisonai/praisonai/cli/commands/app.py",
+    "line": 59,
+    "sink": "console.print",
+    "name": "api",
+    "verdict": "guarded",
+    "in_place": true,
+    "first_literal": "pip install 'praisonai[api]'"
+   },
+   {
+    "file": "src/praisonai/praisonai/cli/commands/app.py",
+    "line": 98,
+    "sink": "console.print",
+    "name": "api",
+    "verdict": "guarded",
+    "in_place": true,
+    "first_literal": "pip install 'praisonai[api]'"
+   },
+   {
+    "file": "src/praisonai/praisonai/cli/commands/dashboard.py",
+    "line": 661,
+    "sink": "console.print",
+    "name": "api",
+    "verdict": "guarded",
+    "in_place": true,
+    "first_literal": "pip install 'praisonai[api]'"
+   },
+   {
+    "file": "src/praisonai/praisonai/cli/commands/flow.py",
+    "line": 62,
+    "sink": "console.print",
+    "name": "flow",
+    "verdict": "guarded",
+    "in_place": true,
+    "first_literal": "pip install 'praisonai[flow]'"
+   },
+   {
+    "file": "src/praisonai/praisonai/cli/commands/flow.py",
+    "line": 239,
+    "sink": "console.print",
+    "name": "flow",
+    "verdict": "guarded",
+    "in_place": true,
+    "first_literal": "pip install 'praisonai[flow]'"
+   },
+   {
+    "file": "src/praisonai/praisonai/cli/commands/flow.py",
+    "line": 329,
+    "sink": "console.print",
+    "name": "flow",
+    "verdict": "guarded",
+    "in_place": true,
+    "first_literal": "pip install 'praisonai[flow]'"
+   },
+   {
+    "file": "src/praisonai/praisonai/cli/commands/flow.py",
+    "line": 411,
+    "sink": "console.print",
+    "name": "flow",
+    "verdict": "guarded",
+    "in_place": true,
+    "first_literal": "pip install 'praisonai[flow]'"
+   },
+   {
+    "file": "src/praisonai/praisonai/cli/commands/flow.py",
+    "line": 432,
+    "sink": "console.print",
+    "name": "flow",
+    "verdict": "guarded",
+    "in_place": true,
+    "first_literal": "pip install 'praisonai[flow]'"
+   },
+   {
+    "file": "src/praisonai/praisonai/cli/commands/knowledge.py",
+    "line": 139,
+    "sink": "console.print",
+    "name": "knowledge",
+    "verdict": "guarded",
+    "in_place": true,
+    "first_literal": "pip install 'praisonaiagents[knowledge]'"
+   },
+   {
+    "file": "src/praisonai/praisonai/cli/commands/knowledge.py",
+    "line": 289,
+    "sink": "console.print",
+    "name": "knowledge",
+    "verdict": "guarded",
+    "in_place": true,
+    "first_literal": "pip install 'praisonaiagents[knowledge]'"
+   },
+   {
+    "file": "src/praisonai/praisonai/cli/commands/langfuse.py",
+    "line": 561,
+    "sink": "console.print",
+    "name": "langfuse",
+    "verdict": "guarded",
+    "in_place": true,
+    "first_literal": "pip install 'praisonai[langfuse]'"
+   },
+   {
+    "file": "src/praisonai/praisonai/cli/commands/langfuse.py",
+    "line": 653,
+    "sink": "console.print",
+    "name": "langfuse",
+    "verdict": "guarded",
+    "in_place": true,
+    "first_literal": "pip install 'praisonai[langfuse]'"
+   },
+   {
+    "file": "src/praisonai/praisonai/cli/commands/rag.py",
+    "line": 157,
+    "sink": "console.print",
+    "name": "knowledge",
+    "verdict": "guarded",
+    "in_place": true,
+    "first_literal": "pip install 'praisonaiagents[knowledge]'"
+   },
+   {
+    "file": "src/praisonai/praisonai/cli/commands/rag.py",
+    "line": 279,
+    "sink": "console.print",
+    "name": "knowledge",
+    "verdict": "guarded",
+    "in_place": true,
+    "first_literal": "pip install 'praisonaiagents[knowledge]'"
+   },
+   {
+    "file": "src/praisonai/praisonai/cli/commands/rag.py",
+    "line": 402,
+    "sink": "console.print",
+    "name": "knowledge",
+    "verdict": "guarded",
+    "in_place": true,
+    "first_literal": "pip install 'praisonaiagents[knowledge]'"
+   },
+   {
+    "file": "src/praisonai/praisonai/cli/commands/rag.py",
+    "line": 550,
+    "sink": "console.print",
+    "name": "knowledge",
+    "verdict": "guarded",
+    "in_place": true,
+    "first_literal": "pip install 'praisonaiagents[knowledge]'"
+   },
+   {
+    "file": "src/praisonai/praisonai/cli/commands/rag.py",
+    "line": 877,
+    "sink": "console.print",
+    "name": "knowledge",
+    "verdict": "guarded",
+    "in_place": true,
+    "first_literal": "pip install 'praisonaiagents[knowledge]'"
+   },
+   {
+    "file": "src/praisonai/praisonai/cli/commands/rag.py",
+    "line": 618,
+    "sink": "console.print",
+    "name": "api",
+    "verdict": "guarded",
+    "in_place": true,
+    "first_literal": "pip install 'praisonai[api]'"
+   },
+   {
+    "file": "src/praisonai/praisonai/cli/legacy/direct_prompt.py",
+    "line": 1359,
+    "sink": "print",
+    "name": "crewai,autogen",
+    "verdict": "blind",
+    "in_place": false,
+    "first_literal": null
+   },
+   {
+    "file": "src/praisonai/praisonai/cli/legacy/direct_prompt.py",
+    "line": 1358,
+    "sink": "print",
+    "name": "autogen",
+    "verdict": "guarded",
+    "in_place": false,
+    "first_literal": "pip install \"praisonai-frameworks[autogen]\""
+   },
+   {
+    "file": "src/praisonai/praisonai/cli/legacy/direct_prompt.py",
+    "line": 1357,
+    "sink": "print",
+    "name": "crewai",
+    "verdict": "guarded",
+    "in_place": false,
+    "first_literal": "praisonai-frameworks[crewai]"
+   },
+   {
+    "file": "src/praisonai/praisonai/cli/legacy/subcommand_handlers.py",
+    "line": 180,
+    "sink": "print",
+    "name": "name",
+    "verdict": "guarded",
+    "in_place": true,
+    "first_literal": "memory checkpoint [name]"
+   },
+   {
+    "file": "src/praisonai/praisonai/cli/legacy/subcommand_handlers.py",
+    "line": 175,
+    "sink": "print",
+    "name": "short|all",
+    "verdict": "guarded",
+    "in_place": true,
+    "first_literal": "memory clear [short|all]"
+   },
+   {
+    "file": "src/praisonai/praisonai/cli/legacy/subcommand_handlers.py",
+    "line": 754,
+    "sink": "print",
+    "name": "args...",
+    "verdict": "guarded",
+    "in_place": true,
+    "first_literal": "create <name> <cmd> [args...]"
+   },
+   {
+    "file": "src/praisonai/praisonai/cli/legacy/subcommand_handlers.py",
+    "line": 676,
+    "sink": "print",
+    "name": "args...",
+    "verdict": "guarded",
+    "in_place": true,
+    "first_literal": "create <name> <command> [args...]"
+   },
+   {
+    "file": "src/praisonai/praisonai/cli/legacy/subcommand_handlers.py",
+    "line": 1038,
+    "sink": "print",
+    "name": "n",
+    "verdict": "guarded",
+    "in_place": true,
+    "first_literal": "[n] Cancel"
+   },
+   {
+    "file": "src/praisonai/praisonai/cli/legacy/subcommand_handlers.py",
+    "line": 1037,
+    "sink": "print",
+    "name": "e",
+    "verdict": "guarded",
+    "in_place": true,
+    "first_literal": "[e] Edit the message"
+   },
+   {
+    "file": "src/praisonai/praisonai/cli/legacy/subcommand_handlers.py",
+    "line": 1036,
+    "sink": "print",
+    "name": "y",
+    "verdict": "guarded",
+    "in_place": true,
+    "first_literal": "[y] Use this message and commit"
+   },
+   {
+    "file": "src/praisonai/praisonai/cli/legacy/subcommand_handlers.py",
+    "line": 944,
+    "sink": "print",
+    "name": "i",
+    "verdict": "guarded",
+    "in_place": true,
+    "first_literal": "[i] Ignore and add to .gitignore"
+   },
+   {
+    "file": "src/praisonai/praisonai/cli/legacy/subcommand_handlers.py",
+    "line": 943,
+    "sink": "print",
+    "name": "a",
+    "verdict": "guarded",
+    "in_place": true,
+    "first_literal": "[a] Abort commit"
+   },
+   {
+    "file": "src/praisonai/praisonai/cli/legacy/subcommand_handlers.py",
+    "line": 942,
+    "sink": "print",
+    "name": "c",
+    "verdict": "guarded",
+    "in_place": true,
+    "first_literal": "[c] Continue anyway"
+   },
+   {
+    "file": "src/praisonai-code/praisonai_code/cli/app.py",
+    "line": 654,
+    "sink": "console.print",
+    "name": "api",
+    "verdict": "guarded",
+    "in_place": true,
+    "first_literal": "pip install 'praisonai[api]'"
+   },
+   {
+    "file": "src/praisonai-code/praisonai_code/cli/app.py",
+    "line": 689,
+    "sink": "console.print",
+    "name": "api",
+    "verdict": "guarded",
+    "in_place": true,
+    "first_literal": "pip install 'praisonai[api]'"
+   },
+   {
+    "file": "src/praisonai-code/praisonai_code/cli/commands/retrieval.py",
+    "line": 173,
+    "sink": "console.print",
+    "name": "knowledge",
+    "verdict": "guarded",
+    "in_place": true,
+    "first_literal": "pip install 'praisonaiagents[knowledge]'"
+   },
+   {
+    "file": "src/praisonai-code/praisonai_code/cli/commands/retrieval.py",
+    "line": 310,
+    "sink": "console.print",
+    "name": "knowledge",
+    "verdict": "guarded",
+    "in_place": true,
+    "first_literal": "pip install 'praisonaiagents[knowledge]'"
+   },
+   {
+    "file": "src/praisonai-code/praisonai_code/cli/commands/retrieval.py",
+    "line": 413,
+    "sink": "console.print",
+    "name": "knowledge",
+    "verdict": "guarded",
+    "in_place": true,
+    "first_literal": "pip install 'praisonaiagents[knowledge]'"
+   },
+   {
+    "file": "src/praisonai-code/praisonai_code/cli/commands/up.py",
+    "line": 247,
+    "sink": "console.print",
+    "name": "flow",
+    "verdict": "guarded",
+    "in_place": true,
+    "first_literal": "pip install 'praisonai[flow]'"
+   },
+   {
+    "file": "src/praisonai-code/praisonai_code/cli/commands/up.py",
+    "line": 216,
+    "sink": "console.print",
+    "name": "langfuse",
+    "verdict": "guarded",
+    "in_place": true,
+    "first_literal": "pip install 'praisonai[langfuse]'"
+   },
+   {
+    "file": "src/praisonai-code/praisonai_code/cli/legacy/praison_ai.py",
+    "line": 685,
+    "sink": "print",
+    "name": "ui",
+    "verdict": "guarded",
+    "in_place": true,
+    "first_literal": "pip install \"praisonai[ui]\""
+   },
+   {
+    "file": "src/praisonai-code/praisonai_code/cli/legacy/praison_ai.py",
+    "line": 694,
+    "sink": "print",
+    "name": "call",
+    "verdict": "guarded",
+    "in_place": true,
+    "first_literal": "pip install \"praisonai[call]\""
+   },
+   {
+    "file": "src/praisonai-code/praisonai_code/cli/legacy/praison_ai.py",
+    "line": 708,
+    "sink": "print",
+    "name": "train",
+    "verdict": "blind",
+    "in_place": false,
+    "first_literal": null
+   },
+   {
+    "file": "src/praisonai-code/praisonai_code/cli/legacy/praison_ai.py",
+    "line": 1099,
+    "sink": "print",
+    "name": "call",
+    "verdict": "guarded",
+    "in_place": true,
+    "first_literal": "pip install \"praisonai[call]\""
+   },
+   {
+    "file": "src/praisonai-code/praisonai_code/cli/legacy/praison_ai.py",
+    "line": 1141,
+    "sink": "print",
+    "name": "train",
+    "verdict": "blind",
+    "in_place": false,
+    "first_literal": null
+   },
+   {
+    "file": "src/praisonai-code/praisonai_code/cli/legacy/praison_ai.py",
+    "line": 1130,
+    "sink": "print",
+    "name": "ui",
+    "verdict": "guarded",
+    "in_place": true,
+    "first_literal": "pip install \"praisonai[ui]\""
+   },
+   {
+    "file": "src/praisonai-code/praisonai_code/cli/legacy/praison_ai.py",
+    "line": 1755,
+    "sink": "print",
+    "name": "crewai,autogen",
+    "verdict": "blind",
+    "in_place": false,
+    "first_literal": null
+   },
+   {
+    "file": "src/praisonai-code/praisonai_code/cli/legacy/praison_ai.py",
+    "line": 1754,
+    "sink": "print",
+    "name": "google-adk",
+    "verdict": "guarded",
+    "in_place": true,
+    "first_literal": "praisonai-frameworks[google-adk]"
+   },
+   {
+    "file": "src/praisonai-code/praisonai_code/cli/legacy/praison_ai.py",
+    "line": 1753,
+    "sink": "print",
+    "name": "agno",
+    "verdict": "guarded",
+    "in_place": true,
+    "first_literal": "pip install \"praisonai-frameworks[agno]\""
+   },
+   {
+    "file": "src/praisonai-code/praisonai_code/cli/legacy/praison_ai.py",
+    "line": 1752,
+    "sink": "print",
+    "name": "openai-agents",
+    "verdict": "guarded",
+    "in_place": true,
+    "first_literal": "pip install \"praisonai-frameworks[openai-agents]\""
+   },
+   {
+    "file": "src/praisonai-code/praisonai_code/cli/legacy/praison_ai.py",
+    "line": 1751,
+    "sink": "print",
+    "name": "autogen",
+    "verdict": "guarded",
+    "in_place": true,
+    "first_literal": "pip install \"praisonai-frameworks[autogen]\""
+   },
+   {
+    "file": "src/praisonai-code/praisonai_code/cli/legacy/praison_ai.py",
+    "line": 1750,
+    "sink": "print",
+    "name": "crewai",
+    "verdict": "guarded",
+    "in_place": true,
+    "first_literal": "praisonai-frameworks[crewai]"
+   },
+   {
+    "file": "src/praisonai-code/praisonai_code/cli/legacy/praison_ai.py",
+    "line": 1745,
+    "sink": "print",
+    "name": "google-adk",
+    "verdict": "guarded",
+    "in_place": true,
+    "first_literal": "praisonai-frameworks[google-adk]"
+   },
+   {
+    "file": "src/praisonai-code/praisonai_code/cli/legacy/praison_ai.py",
+    "line": 1744,
+    "sink": "print",
+    "name": "agno",
+    "verdict": "guarded",
+    "in_place": true,
+    "first_literal": "pip install \"praisonai-frameworks[agno]\""
+   },
+   {
+    "file": "src/praisonai-code/praisonai_code/cli/legacy/praison_ai.py",
+    "line": 1743,
+    "sink": "print",
+    "name": "openai-agents",
+    "verdict": "guarded",
+    "in_place": true,
+    "first_literal": "pip install \"praisonai-frameworks[openai-agents]\""
+   },
+   {
+    "file": "src/praisonai-code/praisonai_code/cli/legacy/praison_ai.py",
+    "line": 1742,
+    "sink": "print",
+    "name": "autogen",
+    "verdict": "guarded",
+    "in_place": true,
+    "first_literal": "pip install \"praisonai-frameworks[autogen]\""
+   },
+   {
+    "file": "src/praisonai-code/praisonai_code/cli/legacy/praison_ai.py",
+    "line": 1741,
+    "sink": "print",
+    "name": "crewai",
+    "verdict": "guarded",
+    "in_place": true,
+    "first_literal": "praisonai-frameworks[crewai]"
+   },
+   {
+    "file": "src/praisonai-code/praisonai_code/cli/legacy/praison_ai.py",
+    "line": 2527,
+    "sink": "print",
+    "name": "ui",
+    "verdict": "guarded",
+    "in_place": true,
+    "first_literal": "pip install \"praisonai[ui]\""
+   }
+  ]
+ }
+}

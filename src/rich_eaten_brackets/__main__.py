@@ -91,16 +91,20 @@ def main(argv=None):
             else:
                 summary = f"{len(named)} names"
             print(f"{_rel(root)}: {len(report['sites'])} escaped sites in the markup sinks, "
-                  f"{report['test_files']} test files, names they name: {summary}")
+                  f"{report['test_files']} test files, {report['guard_literals']} literals they "
+                  f"assert on, names they name: {summary}")
+            print(f"  {report['guarded']} guarded by an assertion on the message "
+                  f"({report['guarded_in_place']} of them by a test that also names this file), "
+                  f"{report['named']} named without one")
             blind_sites = sorted(report["blind"], key=lambda s: (s["path"], s["line"]))
             unwatched = sorted({s["name"] for s in blind_sites})
             print(f"  {len(blind_sites)} unwatched sites, {len(unwatched)} names: "
                   f"{', '.join(unwatched[:40]) or '(none)'}")
             for site in blind_sites[: args.max]:
                 print(f"  unwatched {_under(root, site['path'])}:{site['line']}: "
-                      f"{site['sink']} escapes [{site['name']}] and no test writes that name")
+                      f"{site['sink']} escapes [{site['name']}] and no test asserts on that copy")
             if not report["blind"]:
-                print("  every escaped name appears in the test corpus")
+                print("  every escaped site is covered by a test assertion or a test literal")
         return 1 if total_blind else 0
 
     findings, scanned = [], 0
