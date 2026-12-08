@@ -51,6 +51,20 @@ TREES = {
     "snakemake @ 459b40235b50":
         "D:/githubPR&Project/work/scratch/sweep11/snakemake/snakemake-snakemake-459b402",
     "localstack @ 8b9a79f0584": "D:/githubPR&Project/work/scratch/sweep11/localstack/localstack-localstack-8b9a79f",
+    # Five more well-known-team CLIs swept after 0.2.1, all of them negative: the point of a negative
+    # row is that the tool stays quiet on code that escapes its tags correctly.
+    "ragflow (infiniflow)": "D:/githubPR&Project/work/scratch/sweep12/ragflow-e978d9a75751",
+    "Model-Optimizer (NVIDIA)": "D:/githubPR&Project/work/scratch/sweep12/Model-Optimizer-5b7b3bce7e49",
+    "sqlfluff": "D:/githubPR&Project/work/scratch/sweep12/sqlfluff-6e1f56ea0fd2",
+    "fastapi-cli (fastapi)": "D:/githubPR&Project/work/scratch/sweep12/fastapi-cli-c0577020f161",
+    "agent-framework (microsoft)": "D:/githubPR&Project/work/scratch/sweep12/agent-framework-24295d06ce83",
+    # Five well-known-team CLIs pulled after the 0.2.1 release, sweeping wider than the agent world.
+    # litestar is here because it is the tree that found the 0.2.2 rule; the rest are negatives.
+    "litestar": "D:/githubPR&Project/work/scratch/sweep13/litestar-05cb007069b6",
+    "gradio (gradio-app)": "D:/githubPR&Project/work/scratch/sweep13/gradio-76932b2daecc",
+    "hatch (pypa)": "D:/githubPR&Project/work/scratch/sweep13/hatch-893fa13ccd61",
+    "huggingface_hub": "D:/githubPR&Project/work/scratch/sweep13/huggingface_hub-0966dc7101d1",
+    "dbt-core (dbt-labs)": "D:/githubPR&Project/work/scratch/sweep13/dbt-0121bc0fbafe7f966df3f8cb1c6156871b107b9a",
 }
 
 # The commit each tarball snapshot came from, so a row is a claim about a sha and not about "HEAD".
@@ -71,6 +85,16 @@ TIPS = {
     "litellm (BerriAI) @ 2943139cd71a": "2943139cd71a",
     "snakemake @ 459b40235b50": "459b40235b50",
     "localstack @ 8b9a79f0584": "8b9a79f05846",
+    "ragflow (infiniflow)": "e978d9a75751",
+    "Model-Optimizer (NVIDIA)": "5b7b3bce7e49",
+    "sqlfluff": "6e1f56ea0fd2",
+    "fastapi-cli (fastapi)": "c0577020f161",
+    "agent-framework (microsoft)": "24295d06ce83",
+    "litestar": "05cb007069b6",
+    "gradio (gradio-app)": "76932b2daecc",
+    "hatch (pypa)": "893fa13ccd61",
+    "huggingface_hub": "0966dc7101d1",
+    "dbt-core (dbt-labs)": "0121bc0fbafe",
 }
 
 NOTES = {
@@ -91,6 +115,18 @@ NOTES = {
         "the PR was opened",
     "deepeval (confident-ai)": "local clone; the one finding was fixed on upstream main by the "
         "maintainer (sys.stderr.write) before this sweep was quoted",
+    "ragflow (infiniflow)": "the default branch is Go now (167 .py files left), so this row is a weak "
+        "claim about a 95k-star repo; kept because the count is what was actually measured",
+    "fastapi-cli (fastapi)": "a 66-file tree, swept because this is the canonical `[extra]` install-hint "
+        "CLI (`pip install 'fastapi[standard]'`) and it prints through Rich -- 0 findings, correct "
+        "escaping",
+    "agent-framework (microsoft)": "api.github.com reports 0.2k stars with 896 forks for this repo "
+        "today; the row is about the 1,382 .py files, not the badge",
+    "litestar": "the tree that found the 0.2.2 rule: cli/_utils.py:340 prints `[bold red] Invalid "
+        "argument passed` and :404 `app from [bright_blue]<module>` — a colour on the value, never a "
+        "key, but 0.2.1 reported all 6 of them as lost tags; 0 lost now",
+    "gradio (gradio-app)": "the only findings here are `wrapped`: the messages are escaped correctly "
+        "and simply run past 80 columns, which is the re-fold behaviour the third check exists for",
 }
 
 def provenance(root):

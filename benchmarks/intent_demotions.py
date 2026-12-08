@@ -5,8 +5,9 @@ Three rules, reconstructed here so a delta is exactly what a rule caused:
 ``v1_tags``    -- the original question: "was the token consumed?"
 ``prev_tags``  -- the rule that shipped before the refinement: that, plus "did this literal close
                   its own run?" (``[/name]`` or the ``[/]`` shorthand after the tag)
-``now_tags``   -- what ships now: that, plus the file's own style vocabulary and the leading,
-                  glued-to-its-text style run
+``now_tags``   -- what ships now: that, plus the file's own style vocabulary and the style run a tag
+                  opens (glued to its text anywhere, or heading the message when the name is a full
+                  style spec rather than a one-character key)
 
 All three are counted over the same population (the literals a markup sink is about to print, with
 f-string holes respected), so the difference between them is the rule and not the extraction.
@@ -17,7 +18,7 @@ Every v1 tag the current rule silences is listed with the evidence that did it a
 written outside the tags, that the reader still needs. A removal that eats such a word is a false
 negative, so ``unacceptable`` has to stay zero.
 
-    python benchmarks/intent_demotions.py > benchmarks/intent_demotions_2026-12-09.json
+    python benchmarks/intent_demotions.py > benchmarks/intent_demotions_2026-12-09b.json
 """
 
 import ast
@@ -31,6 +32,8 @@ import warnings
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "src"))
+
+from rich._emoji_codes import EMOJI  # noqa: E402 - the same table the installed Rich renders with
 
 from rich_eaten_brackets import binding, grammar, scan  # noqa: E402
 
@@ -52,16 +55,26 @@ TREES = [
     # Included because this is the tree that found the block rule: one tag, styled by the shape and
     # by nothing else, so the audit has to show it demoted with `unacceptable` still at zero.
     ("airflow (apache) @ d1214a5624ab", ROOT + "/sweep11/airflow/apache-airflow-d1214a5", "d1214a5624ab"),
+    # Included because this is the tree that found the style-spec rule: six tags styled by shape and
+    # by nothing else, so the audit has to show them demoted with `unacceptable` still at zero.
+    ("litestar @ 05cb007069b6", ROOT + "/sweep13/litestar-05cb007069b6", "05cb007069b6"),
+    ("gradio (gradio-app) @ 76932b2daecc", ROOT + "/sweep13/gradio-76932b2daecc", "76932b2daecc"),
+    ("hatch (pypa) @ 893fa13ccd61", ROOT + "/sweep13/hatch-893fa13ccd61", "893fa13ccd61"),
+    ("huggingface_hub @ 0966dc7101d1", ROOT + "/sweep13/huggingface_hub-0966dc7101d1", "0966dc7101d1"),
+    ("dbt-core (dbt-labs) @ 0121bc0fbafe", ROOT + "/sweep13/dbt-0121bc0fbafe7f966df3f8cb1c6156871b107b9a",
+     "0121bc0fbafe"),
     ("PraisonAI cli/legacy @ be03b2cef01c (base of #7185)", ROOT + "/sweep10/base_legacy", "be03b2cef01c"),
     ("PraisonAI legacy CLI file", ROOT + "/praison_final", None),
 ]
 
 WORDS = re.compile(r"[A-Za-z]{2,}")
+EMOJI_CODE = re.compile(r":([a-z0-9_+-]+):")
 
 # Which rule removed a tag, in the order the rules were added.
 CLOSED = "closes its own run"
 VOCAB = "the file pairs this name"
-GLUED = "leading tag opening the run it styles"
+GLUED = "the tag opens the run it styles"
+SPEC = "a full style spec heads the message"
 
 
 def consumed(markup):
@@ -81,22 +94,31 @@ def step_for(markup, span, name, vocabulary):
     if name in vocabulary:
         return VOCAB
     leading = not markup[:span[0]].strip()
-    # The shipped rule keeps only a space or a tab between a tag and its text: glued text and a
-    # block heading are both styling, so this reconstruction has to agree with `grammar.classify`.
+    # The shipped rule keeps only a space or a tab between a tag and its text, so the glued shape is
+    # styling wherever it sits; a full style spec (every word longer than one character) heads a
+    # message even when a space follows it. This reconstruction has to agree with `grammar.classify`.
     opens = markup[span[1]:span[1] + 1] not in (" ", "\t")
-    if leading and opens and grammar.parses_as_style(name):
+    if opens and grammar.parses_as_style(name):
         return GLUED
+    if leading and grammar.parses_as_style(name) and all(len(w) > 1 for w in name.split()):
+        return SPEC
     return None
 
 
 def words_outside(markup, rendered):
-    """Words written outside every tag that the render dropped."""
+    """Words written outside every tag that the render dropped.
+
+    `:bookmark_tabs:` printing as 📑 is Rich's emoji substitution (measured on rich 14.3.4:
+    `render(":snake: done") == "🐍 done\\n"`), not a word the reader lost, so the codes Rich actually
+    replaces are removed from the question first. An unknown `:code:` stays, and has to survive.
+    """
     keep, prev = [], 0
     for span, _n, _e in sorted(grammar.tokens(markup)):
         keep.append(markup[prev:span[0]])
         prev = span[1]
     keep.append(markup[prev:])
-    return [w for w in WORDS.findall("".join(keep)) if w not in rendered]
+    text = EMOJI_CODE.sub(lambda m: " " if m.group(1) in EMOJI else m.group(0), "".join(keep))
+    return [w for w in WORDS.findall(text) if w not in rendered]
 
 
 def audit(label, root):

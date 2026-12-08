@@ -149,6 +149,8 @@ MARKUP_INTENT = [
     "[b]The app returned:",
     "[primary]STATUS:[/] ok",                # closed by the [/] shorthand
     "[observe]found it[/observe]",           # closed by name, and not a builtin style at all
+    "[bold red] Invalid argument passed",    # a spec leading *and* spaced: still colour, not a key
+    "Using svc app from [bright_blue]svc:app",  # a spec glued mid-message: the colour is on the value
 ]
 LOST_WORDS = [
     "[ui]",
@@ -156,6 +158,7 @@ LOST_WORDS = [
     "  [c] Continue anyway",                 # the same name leading, but set off: a key, not a run
     "install pkg[extra] now",
     "continue? [y]/[n]",
+    "see [bold] for bold text",              # a style name used as the word itself, with spaces both sides
 ]
 
 
@@ -190,6 +193,20 @@ def test_a_space_is_what_separates_a_style_run_from_a_key_to_press():
     assert grammar.classify("  [c] Continue anyway")[0][0]["state"] == "lost"
     assert grammar.classify("[c]\tContinue anyway")[0][0]["state"] == "lost"
     assert grammar.classify("[c]The app returned")[0][0]["unclosed"] is True
+
+
+def test_a_style_spec_is_a_colour_wherever_it_sits():
+    """Measured on litestar's CLI: `[bold red] Invalid argument` and `from [bright_blue]mod:app`.
+
+    A one-character name set off by a space is the key a menu is asking for; a full spec -- every
+    word of it longer than one character -- is only ever a colour, so the space cannot make it one.
+    """
+    assert grammar.classify("[bold red] Invalid argument passed")[0][0]["state"] == "styled"
+    assert grammar.classify("[bold red]\tInvalid argument passed")[0][0]["state"] == "styled"
+    assert grammar.classify("Using svc app from [bright_blue]svc:app")[0][0]["state"] == "styled"
+    assert grammar.classify("[red] Invalid argument passed")[0][0]["state"] == "styled"
+    assert grammar.classify("  [c] Continue anyway")[0][0]["state"] == "lost"
+    assert grammar.classify("see [bold] for bold text")[0][0]["state"] == "lost"
 
 
 def test_a_tag_on_its_own_line_styles_the_block_below_it():

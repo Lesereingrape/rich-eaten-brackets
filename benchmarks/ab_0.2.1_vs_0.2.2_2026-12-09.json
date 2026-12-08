@@ -1,0 +1,207 @@
+{
+ "generated": "2026-12-08T21:10:00Z",
+ "before": {
+  "build": "0.2.1",
+  "findings": 187,
+  "interpreter": "venv_install2 (rich-eaten-brackets 0.2.1 installed from the published repo)"
+ },
+ "after": {
+  "build": "0.2.2",
+  "findings": 181,
+  "interpreter": "src/ on the same machine"
+ },
+ "trees": 36,
+ "trees_identical": 35,
+ "trees_moved": 1,
+ "note": "The same 36 checked-out trees scanned twice, once with the published 0.2.1 build and once with the 0.2.2 source, over the identical file list from benchmarks/sweep_real.py. A finding is (path, line, state, token); 'removed' means 0.2.1 reported it and 0.2.2 calls it styling, 'added' means the reverse. One tree moves, six tags leave, nothing arrives: the release changes the litestar false positives and no other tree's evidence. Each side ran with its own build importable, so the file list is the shared part and the verdicts are the variable; 35 of 36 rows agreeing is what says the interpreter is not the cause.",
+ "per_tree": {
+  "Model-Optimizer (NVIDIA)": {
+   "before": 0,
+   "after": 0
+  },
+  "NeMo (NVIDIA)": {
+   "before": 0,
+   "after": 0
+  },
+  "OpenHands (All-Hands-AI)": {
+   "before": 0,
+   "after": 0
+  },
+  "PraisonAI cli/legacy @ be03b2ce (base of #7185)": {
+   "before": 35,
+   "after": 35
+  },
+  "PraisonAI legacy CLI file": {
+   "before": 40,
+   "after": 40
+  },
+  "PraisonAI main @ f11a4e58 (after #7185/#7187/#7196/#7197)": {
+   "before": 20,
+   "after": 20
+  },
+  "agent-framework (microsoft)": {
+   "before": 0,
+   "after": 0
+  },
+  "aider (Aider-AI)": {
+   "before": 0,
+   "after": 0
+  },
+  "aiohttp": {
+   "before": 0,
+   "after": 0
+  },
+  "airflow (apache) @ d1214a5624ab": {
+   "before": 6,
+   "after": 6
+  },
+  "astrbot": {
+   "before": 0,
+   "after": 0
+  },
+  "autogen (microsoft)": {
+   "before": 0,
+   "after": 0
+  },
+  "botocore 1.44.20": {
+   "before": 0,
+   "after": 0
+  },
+  "crewai": {
+   "before": 19,
+   "after": 19
+  },
+  "crewai devtools cli.py @ f754383446": {
+   "before": 4,
+   "after": 4
+  },
+  "dbt-core (dbt-labs)": {
+   "before": 0,
+   "after": 0
+  },
+  "deepeval (confident-ai)": {
+   "before": 24,
+   "after": 24
+  },
+  "fastapi-cli (fastapi)": {
+   "before": 0,
+   "after": 0
+  },
+  "gradio (gradio-app)": {
+   "before": 4,
+   "after": 4
+  },
+  "hatch (pypa)": {
+   "before": 0,
+   "after": 0
+  },
+  "huggingface_hub": {
+   "before": 0,
+   "after": 0
+  },
+  "kombu (celery)": {
+   "before": 0,
+   "after": 0
+  },
+  "litellm (BerriAI) @ 2943139cd71a": {
+   "before": 0,
+   "after": 0
+  },
+  "litestar": {
+   "before": 6,
+   "after": 0
+  },
+  "localstack @ 8b9a79f0584": {
+   "before": 3,
+   "after": 3
+  },
+  "locust": {
+   "before": 0,
+   "after": 0
+  },
+  "mcp-agent (lastmile-ai) @ f62d84935081": {
+   "before": 24,
+   "after": 24
+  },
+  "modelscope": {
+   "before": 0,
+   "after": 0
+  },
+  "opentelemetry-python": {
+   "before": 0,
+   "after": 0
+  },
+  "pdm (pdm-project)": {
+   "before": 0,
+   "after": 0
+  },
+  "poetry (python-poetry)": {
+   "before": 0,
+   "after": 0
+  },
+  "prefect (PrefectHQ)": {
+   "before": 2,
+   "after": 2
+  },
+  "ragflow (infiniflow)": {
+   "before": 0,
+   "after": 0
+  },
+  "snakemake @ 459b40235b50": {
+   "before": 0,
+   "after": 0
+  },
+  "sqlfluff": {
+   "before": 0,
+   "after": 0
+  },
+  "textual (textualize)": {
+   "before": 0,
+   "after": 0
+  }
+ },
+ "moved": [
+  {
+   "tree": "litestar",
+   "removed": [
+    [
+     "litestar/cli/_utils.py",
+     153,
+     "lost",
+     "[bright_blue]"
+    ],
+    [
+     "litestar/cli/_utils.py",
+     340,
+     "lost",
+     "[bold red]"
+    ],
+    [
+     "litestar/cli/_utils.py",
+     347,
+     "lost",
+     "[bold red]"
+    ],
+    [
+     "litestar/cli/_utils.py",
+     404,
+     "lost",
+     "[bright_blue]"
+    ],
+    [
+     "litestar/cli/_utils.py",
+     411,
+     "lost",
+     "[bright_blue]"
+    ],
+    [
+     "litestar/cli/_utils.py",
+     426,
+     "lost",
+     "[bright_blue]"
+    ]
+   ],
+   "added": []
+  }
+ ]
+}

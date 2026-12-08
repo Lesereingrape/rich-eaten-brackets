@@ -102,13 +102,15 @@ def classify(markup, vocabulary=frozenset()):
         The author meant markup here, so the tag vanishing is the point of writing it. Three
         pieces of evidence count, all of them from the code rather than from a guess about the
         name: this literal closes the run (``[/name]``, or the ``[/]`` shorthand, after the tag),
-        the file closes ``name`` as a pair somewhere else (``vocabulary``), or the tag **opens**
-        the message and Rich parses the name as a style -- either with its text glued to it (the
-        leading ``[bold red]Failed to …`` shape, where the style runs to the end of the line) or on
-        its own line, styling the block below it (``[blue]\n====``). ``unclosed``
-        marks those last two cases, the ones where a reader might have wanted a closer. A tag set off
-        from its text by a space or a tab (``[c] Continue anyway``) is not either shape: it is the
-        key the user is being told to press, so losing it is the defect.
+        the file closes ``name`` as a pair somewhere else (``vocabulary``), or Rich parses the name
+        as a style and the tag is doing what a style does -- applying itself to the text glued
+        after it, wherever that sits (``[bold red]Failed to …`` and
+        ``f"Using {name} app from [bright_blue]{path}"``), or heading the block on the next line
+        (``[blue]\\n====``). ``unclosed`` marks those cases, the ones where a reader might have
+        wanted a closer. A one-character name set off by a space or a tab (``[c] Continue anyway``)
+        is the key the user is being told to press, not a colour: losing it is the defect. So is a
+        name that parses as no style at all, and a full style spec with spaces around it mid-sentence
+        (``see [bold] for bold text``), where the bracket is the thing being talked about.
     ``escaped``
         Already backslash-escaped, prints literally.
     ``lost``
@@ -136,11 +138,18 @@ def classify(markup, vocabulary=frozenset()):
         # reader is asked to press is set off by a space (`[c] Continue anyway`) -- and in that
         # second shape the letter is exactly the word the reader needed.
         leading = not markup[:span[0]].strip()
-        # A style run continues from its tag: the text is glued to it (``[bold red]Failed to evict``)
-        # or the tag opens a block on the next line (``[blue]\n====``). Only a space sets a tag off
-        # from its text, and that is the shape of a key the reader is being told to press.
+        # A style run continues from its tag: the text is glued to it (``[bold red]Failed to evict``),
+        # or the tag heads a block on the next line (``[blue]\n====``), or the tag sits mid-message
+        # with its value right after it (litestar's ``f"... from [bright_blue]{app_string}"``). Only
+        # a space sets a tag off from its text.
         after = markup[span[1]:span[1] + 1]
-        if closed or (leading and after not in (" ", "\t") and parses_as_style(name)):
+        glued = after not in (" ", "\t")
+        # A tag set off by that space is still styling when every word of its name is a full style
+        # word: nobody presses a key called ``bold red``. A one-character name is different -- that
+        # is the letter the menu is asking for, which is why PraisonAI's ``[c] Continue`` stays a
+        # finding (measured on litestar 05cb007069b6, where two such lines were false positives).
+        spec = parses_as_style(name) and all(len(word) > 1 for word in name.split())
+        if closed or (glued and parses_as_style(name)) or (leading and spec):
             verdicts.append({"span": span, "name": name, "escaped": False, "state": "styled",
                              "unclosed": not closed})
             continue

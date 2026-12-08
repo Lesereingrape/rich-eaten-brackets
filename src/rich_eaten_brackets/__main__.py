@@ -125,9 +125,14 @@ def main(argv=None):
         for f in shown[: args.max]:
             print(_show(f))
         counts = summarize(findings, scanned)
+        # The headline counts the verdicts this run prints, the parenthetical the whole scan, so when
+        # --state hides a class the arithmetic has to say so instead of leaving a stray number.
+        hidden = len(findings) - len(shown)
         print(f"scanned {counts['scanned']} files -> {len(shown)} findings "
               f"(lost={counts.get('lost', 0)} crash={counts.get('crash', 0)} "
-              f"wrapped={counts.get('wrapped', 0)}) in {counts['files']} files")
+              f"wrapped={counts.get('wrapped', 0)}"
+              + (f", {hidden} more not selected by --state" if hidden else "")
+              + f") in {counts['files']} files")
     return 1 if shown else 0
 
 

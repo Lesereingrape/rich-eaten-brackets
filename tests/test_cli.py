@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -58,14 +59,29 @@ def test_the_tail_line_counts_what_was_scanned_not_what_was_printed(capsys):
     _, out = run(capsys, FIXTURES)
     tail = out.strip().splitlines()[-1]
     assert tail.startswith("scanned 4 files -> ")
-    assert "lost=22 crash=3 wrapped=2" in tail, tail
+    assert "lost=23 crash=3 wrapped=2" in tail, tail
     assert "in 3 files" in tail, tail
+
+
+def test_the_tail_line_adds_up_when_a_state_is_hidden(capsys):
+    """`16 findings (lost=14 crash=2 wrapped=1)` is a claim about arithmetic, so make it true.
+
+    The headline is what this run prints, the parenthetical is the whole scan; a reader who adds the
+    second and does not get the first has to be told a state was filtered out, not left to suspect a
+    miscount -- in a tool whose job is to be trusted by a maintainer at a glance.
+    """
+    tail = run(capsys, BRISTLES)[1].strip().splitlines()[-1]
+    counts = [int(v) for v in re.findall(r"(?:lost|crash|wrapped)=(\d+)", tail)]
+    hidden = re.search(r"(\d+) more not selected by --state", tail)
+    shown = int(re.search(r"-> (\d+) findings", tail).group(1))
+    assert hidden and shown + int(hidden.group(1)) == sum(counts), tail
+    assert "not selected" not in run(capsys, BRISTLES, "--state", "all")[1]
 
 
 def test_max_caps_the_printed_findings_without_lying_about_the_total(capsys):
     _, out = run(capsys, FIXTURES, "--max", "3")
     assert out.count("deletes [") == 3
-    assert "lost=22" in out
+    assert "lost=23" in out
 
 
 def test_state_selects_the_verdicts_that_are_reported(capsys):
@@ -90,7 +106,7 @@ def test_a_clean_tree_exits_zero(capsys):
 def test_json_is_machine_readable_and_carries_the_summary(capsys):
     _, out = run(capsys, BRISTLES, "--json")
     doc = json.loads(out)
-    assert doc["summary"] == {"lost": 13, "crash": 2, "wrapped": 1, "files": 1, "scanned": 1}
+    assert doc["summary"] == {"lost": 14, "crash": 2, "wrapped": 1, "files": 1, "scanned": 1}
     assert {f["state"] for f in doc["findings"]} == {"lost", "crash"}   # default states
     every = json.loads(run(capsys, BRISTLES, "--json", "--state", "all")[1])
     assert {f["state"] for f in every["findings"]} == {"lost", "crash", "wrapped"}
@@ -102,7 +118,7 @@ def test_json_is_machine_readable_and_carries_the_summary(capsys):
 def test_json_reports_only_the_selected_states(capsys):
     doc = json.loads(run(capsys, BRISTLES, "--json", "--state", "crash")[1])
     assert [f["state"] for f in doc["findings"]] == ["crash", "crash"]
-    assert doc["summary"]["lost"] == 13                        # the summary counts everything found
+    assert doc["summary"]["lost"] == 14                        # the summary counts everything found
 
 
 def test_explain_prints_the_rule_not_a_scan(capsys):

@@ -16,4 +16,4 @@ __all__ = ["scan_tree", "scan_file", "python_files", "escaped_sites",
            "asserted_names", "blind_audit", "classify", "tokens", "render",
            "render_error", "parses_as_style", "__version__"]
 
-__version__ = "0.2.1"
+__version__ = "0.2.2"

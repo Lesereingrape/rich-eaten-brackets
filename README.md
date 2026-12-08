@@ -33,11 +33,16 @@ tests/fixtures/bristles.py:50: print deletes [c]
     printed: '[c] Continue anyway'
     shown : 'Continue anyway'
 tests/fixtures/bristles.py:63: print raises on an unmatched closing tag: closing tag '[/ui]' at position 5 doesn't match any open tag
-scanned 1 files -> 15 findings (lost=13 crash=2 wrapped=1) in 1 files
+tests/fixtures/bristles.py:78: print deletes [bold]
+    printed: 'see [bold] for bold text'
+    shown : 'see  for bold text'
+scanned 1 files -> 16 findings (lost=14 crash=2 wrapped=1, 1 more not selected by --state) in 1 files
 ```
 
-Five of those fifteen findings are shown and the rest have the same shape; every line above is
-verbatim, summary included. The fixture marks its own expected verdicts in trailing comments, so
+Six of those sixteen findings are shown and the rest have the same shape; every line above is
+verbatim, summary included. The `[c]` and `[bold]` rows are the two ends of one rule: both names are
+real Rich styles, and both are still findings because a space stands on each side of them -- they are
+the word the reader came for, not a colour. The fixture marks its own expected verdicts in trailing comments, so
 `tests/test_scan.py` grades the scanner against the file instead of against a table someone has to
 keep in sync.
 
@@ -88,8 +93,12 @@ markup: `[primary]STATUS:[/] {text}` in pdm, `[bold red]Failed to evict pod: {e}
 `[observe]> Found mentioned issues: {x}[/observe]` in autogen's `_gitty.py`, `[b]The app returned:`
 in textual. `benchmarks/intent_demotions.py` reconstructs the three rules over one population and
 writes every demoted tag with the evidence that silenced it to
-`benchmarks/intent_demotions_2026-12-09.json`; across all thirteen trees it demotes 1,478 tags, and
-not one of them loses a word written outside its brackets. On the noisy trees the ratio is the whole
+`benchmarks/intent_demotions_2026-12-09b.json`; across all eighteen trees it demotes 1,511 of the 1,578
+consumed tags -- 1,421 close their own run, 79 open the run they style, 9 are names the file pairs
+elsewhere, 2 are full style specs heading a message -- and leaves 67 findings. The reconstruction is
+checked against the shipped scanner rather than trusted: `unexplained` counts the tags the two disagree
+on and is 0 in every row, and `now_tags` equals the CLI's own count everywhere. No demotion eats a word
+written outside its brackets. On the noisy trees the ratio is the whole
 point: mcp-agent goes 430 consumed tags down to 25 findings, PraisonAI's legacy CLI 393 down to 21, and
 apache/airflow -- 8,066 files, 149 consumed tags, mostly its own CLI's status lines
 (`rich.print("[green]All ok. Providers Manager was not initialized during the CLI parsing.")`) --
@@ -121,6 +130,31 @@ run before it (`brackets_sweep_2026-12-09c.json` vs `brackets_sweep_2026-12-09d.
 tree is in `benchmarks/intent_demotions_2026-12-09.json` too, where that same tag is listed as demoted
 with no word missing outside its brackets.
 
+The same thing happened again one tree later, in litestar `05cb007069b6`, and it moved the rule twice.
+Six tags were reported, all in `litestar/cli/_utils.py`, and none of them is a key:
+
+```python
+console.print(f"[bold red] Invalid argument passed --app {app_path!r}: Expected 'module_path:app'")   # :340
+console.print(f"Using {app_name} app from [bright_blue]{app_string}")                                  # :404
+```
+
+`[bright_blue]` sits mid-message with its value glued to it, which is plainly a colour, but the
+leading-tag evidence only looked at the start of a message, so the shape was unrecognised. `[bold red]`
+is heading a message with a space after it -- the exact whitespace that says "key" for `[c] Continue
+anyway`. The difference between the two is the name itself: `[bold red]` is a *full style spec* (every
+word of it longer than one character, and Rich's `Style.parse` accepts it), and nothing in a CLI menu
+asks you to press "bold red". So a glued style tag is styling anywhere in the message, and a style spec
+at the head of one is styling even when a space follows it -- while `[c] Continue anyway` (one
+character, set off) and `see [bold] for bold text` (a style name used as the word itself) stay findings.
+Both litestar shapes and both boundaries are pinned in `tests/fixtures/bristles.py`. The order here was
+the reverse of the good one -- `grammar.classify` changed first and the fixture lines were pinned after
+-- so the claim rests on the counted before/after instead: `benchmarks/sweep_real.py` runs over all 36
+trees with the 0.2.1 build and then with this one, and
+`benchmarks/ab_0.2.1_vs_0.2.2_2026-12-09.json` holds that diff -- 187 findings down to 181 with 35 of 36
+rows byte-identical, the six that moved being exactly the six litestar lines above. PraisonAI's legacy
+CLI still reports its 21 hints and mcp-agent still 25 plus the one `MarkupError`, so this release moved
+the six tags and nobody else's evidence.
+
 ## Which `print` this follows
 
 A missing bracket only matters if the sink runs Rich's parser, so the scanner resolves the binding
@@ -145,9 +179,10 @@ the copy a pipe or a test harness reads, not the one a human watches.
 
 - the builtin `print` and `logging.*` -- no markup parser runs, nothing is lost;
 - a tag the author meant as markup: this literal closes its run, the same file pairs that name
-  elsewhere, or the tag opens the message under a name Rich parses as a style with nothing but a
-  newline between it and what it styles (see the styled rows of the table -- `[bold red]Failed to
-  evict pod` loses no words, while `  [c] Continue anyway` loses the letter);
+  elsewhere, or the tag opens what it styles under a name Rich parses as a style -- glued to its text
+  anywhere in the message, or heading the message even with a space between them when the name is a full
+  style spec (see the styled rows of the table -- `[bold red]Failed to evict pod` and
+  `[bold red] Invalid argument passed` lose no words, while `  [c] Continue anyway` loses the letter);
 - a token whose span touches an f-string hole: `f"[{colour}]"` is not a static literal, and
   masking holes with anything that cannot be a style name invents a `MarkupError` the shipped code
   cannot raise (see `binding.HOLE_FILLER`);
@@ -161,8 +196,9 @@ False alarms cost review trust; misses cost nothing. Every one of those choices 
 ## Validated against
 
 `python -m rich_eaten_brackets` over the trees checked out on the machine this was written on
-(`benchmarks/brackets_sweep_2026-12-09d.json` holds what `benchmarks/sweep_real.py` measured across
-these 26 trees and 41,303 files; every row carries the counts, the sink breakdown and a `provenance`
+(`benchmarks/brackets_sweep_2026-12-09f.json` holds what `benchmarks/sweep_real.py` measured across these
+36 trees and 47,798 files -- 72 `lost`, 1 `crash`, 114 `wrapped`; every row carries the counts, the sink
+breakdown and a `provenance`
 field saying whether it is a git clone and at which commit, because a row from a stale clone is not a
 claim about today's upstream. The `@ \`sha\`` rows are fresh default-branch tarballs pulled and pinned
 for a run):
@@ -195,10 +231,25 @@ for a run):
 | kombu (celery) | 195 | 0 | 0 | 0 |
 | botocore 1.44.20 | 292 | 0 | 0 | 0 |
 | aiohttp | 173 | 0 | 0 | 0 |
+| litestar @ `05cb007069b6` (tip) | 1148 | 0 | 0 | 0 |
+| gradio (gradio-app) @ `76932b2daecc` | 786 | 0 | 0 | 4 |
+| hatch (pypa) @ `893fa13ccd61` | 398 | 0 | 0 | 0 |
+| huggingface_hub @ `0966dc7101d1` | 275 | 0 | 0 | 0 |
+| dbt-core (dbt-labs) @ `0121bc0fbafe` | 61 | 0 | 0 | 0 |
+| ragflow (infiniflow) @ `e978d9a75751` | 167 | 0 | 0 | 0 |
+| Model-Optimizer (NVIDIA) @ `5b7b3bce7e49` | 1694 | 0 | 0 | 0 |
+| sqlfluff @ `6e1f56ea0fd2` | 518 | 0 | 0 | 0 |
+| fastapi-cli (fastapi) @ `c0577020f161` | 66 | 0 | 0 | 0 |
+| agent-framework (microsoft) @ `24295d06ce83` | 1382 | 0 | 0 | 0 |
 
 The All-Hands-AI row is kept as measured rather than dropped, but it is a weak negative: that
 repo's default branch is TypeScript now (18 `.py` files left in the tarball), so it says nothing
-about Rich usage.
+about Rich usage. The same caveat applies to ragflow (167 `.py` files on a mostly-Go branch), and
+microsoft/agent-framework reports 0.2k stars against 896 forks today, so that row is about its 1,382
+files rather than a badge. fastapi-cli is only 66 files and is swept because it is the canonical
+`[extra]` install-hint CLI -- `pip install 'fastapi[standard]'` -- printing through Rich; its escaping
+is correct, so it reports nothing. gradio's four findings are all `wrapped`: those messages are escaped
+and simply run past 80 columns, which is exactly what the third check exists to say.
 
 The mcp-agent row is the one tree re-measured from upstream instead of trusted from a local snapshot
 (`benchmarks/mcp_agent_f62d84935081_scan.json` holds the run), and it shows both failure modes in a
@@ -287,7 +338,7 @@ inventing them. It never edits a file, and it exits 1 when it finds one, so it c
 ## Tests
 
 ```bash
-python -m pytest                 # 117 passed, no install step needed
+python -m pytest                 # 119 passed, no install step needed
 ```
 
 `pyproject.toml` sets `pythonpath = ["src"]` for pytest, so that command works on a fresh clone.

@@ -114,7 +114,7 @@ def scan_file(path):
                 "literal": kind == "literal",
                 "why": "Rich deletes the tag: "
                        + ("the name is a style, but a space stands between it and its text, so this "
-                          "is the key a menu is asking for"
+                          "is the key a menu is asking for (a name this short is not a style spec)"
                           if grammar.parses_as_style(verdict["name"])
                           else "the name parses as no style and this file never closes it")
                        + ", and the reader loses the text",

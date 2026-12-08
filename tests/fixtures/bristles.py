@@ -69,3 +69,10 @@ print("this message is longer than eighty characters so a redirected copy of it 
 
 # --------------------------------------------------- a tag that opens the block on the next line
 print("[blue]\nthe rule under it is blue, nothing is lost")    #! none  (block: markup, not a key)
+
+# --------------------------- litestar 05cb007069b6: a style spec is a colour, never a key
+# Both shapes below were reported by 0.2.1 and both print what their author meant to print.
+print("  [bold red] Invalid argument passed --app 'x:app'")     #! none  (a full style spec heads the line)
+print("Using svc app from [bright_blue]svc:app")                #! none  (glued mid-message: a colour on a value)
+# The same short name mid-sentence with spaces around it *is* the word the reader came for.
+print("see [bold] for bold text")                               #! lost[bold]
