@@ -1,0 +1,136 @@
+"""The command line: what a maintainer sees, what CI can parse, and what the exit code means."""
+
+import json
+import os
+import subprocess
+import sys
+
+import pytest
+
+from rich_eaten_brackets.__main__ import main
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FIXTURES = os.path.join(ROOT, "tests", "fixtures")
+BRISTLES = os.path.join(FIXTURES, "bristles.py")
+
+
+def run(capsys, *argv):
+    code = main(list(argv))
+    return code, capsys.readouterr().out
+
+
+def test_default_report_names_the_file_line_sink_and_token(capsys):
+    code, out = run(capsys, BRISTLES)
+    assert code == 1                                   # findings present -> non-zero for CI
+    rel = os.path.relpath(BRISTLES).replace(os.sep, "/")
+    assert f"{rel}:23: print deletes [crewai]" in out
+    assert "install the [crewai] package first" in out
+    assert "raises on an unmatched closing tag" in out
+    assert "re-folds" not in out                       # the default report is lost + crash only
+
+
+def test_a_path_on_another_drive_is_still_printable(tmp_path, capsys):
+    """relpath() across mounts raises, and a scanner must not die on a cosmetic label."""
+    outside = tmp_path / "elsewhere.py"                 # a tree the cwd cannot be relativised to
+    outside.write_text("from rich import print\nprint('gone [ui]')", encoding="utf-8")
+    code, out = run(capsys, str(outside))
+    assert code == 1
+    assert "deletes [ui]" in out
+
+
+def test_state_and_a_path_do_not_fight_over_the_next_argument(capsys):
+    r"""A multi-value ``--state`` must not eat the path: nargs="+" steals the next token."""
+    code, out = run(capsys, "--state", "crash,wrapped", BRISTLES)
+    assert code == 1
+    assert "raises on an unmatched closing tag" in out and "re-folds" in out
+    assert "deletes [crewai]" not in out
+
+
+def test_an_unknown_verdict_is_a_usage_error_not_a_stack_trace():
+    with pytest.raises(SystemExit) as caught:
+        main(["--state", "nope", BRISTLES])
+    assert caught.value.code == 2
+
+
+def test_the_tail_line_counts_what_was_scanned_not_what_was_printed(capsys):
+    _, out = run(capsys, FIXTURES)
+    tail = out.strip().splitlines()[-1]
+    assert tail.startswith("scanned 4 files -> ")
+    assert "lost=21 crash=3 wrapped=2" in tail, tail
+    assert "in 3 files" in tail, tail
+
+
+def test_max_caps_the_printed_findings_without_lying_about_the_total(capsys):
+    _, out = run(capsys, FIXTURES, "--max", "3")
+    assert out.count("deletes [") == 3
+    assert "lost=21" in out
+
+
+def test_state_selects_the_verdicts_that_are_reported(capsys):
+    code, out = run(capsys, BRISTLES, "--state", "crash")
+    assert code == 1
+    assert "raises on an unmatched closing tag" in out
+    assert "[crewai]" not in out
+    assert "re-folds" not in out
+
+
+def test_wrapped_is_quiet_until_asked_for(capsys):
+    assert "re-folds" not in run(capsys, BRISTLES)[1]
+    assert "re-folds" in run(capsys, BRISTLES, "--state", "wrapped")[1]
+
+
+def test_a_clean_tree_exits_zero(capsys):
+    code, out = run(capsys, os.path.join(FIXTURES, "clean.py"))
+    assert code == 0
+    assert "scanned 1 files -> 0 findings" in out
+
+
+def test_json_is_machine_readable_and_carries_the_summary(capsys):
+    _, out = run(capsys, BRISTLES, "--json")
+    doc = json.loads(out)
+    assert doc["summary"] == {"lost": 12, "crash": 2, "wrapped": 1, "files": 1, "scanned": 1}
+    assert {f["state"] for f in doc["findings"]} == {"lost", "crash"}   # default states
+    every = json.loads(run(capsys, BRISTLES, "--json", "--state", "all")[1])
+    assert {f["state"] for f in every["findings"]} == {"lost", "crash", "wrapped"}
+    hit = [f for f in doc["findings"] if f["line"] == 30][0]
+    assert hit["stderr"] is True and hit["token"] == "[ui]"
+    assert json.dumps(doc)                                    # serializable end to end
+
+
+def test_json_reports_only_the_selected_states(capsys):
+    doc = json.loads(run(capsys, BRISTLES, "--json", "--state", "crash")[1])
+    assert [f["state"] for f in doc["findings"]] == ["crash", "crash"]
+    assert doc["summary"]["lost"] == 12                        # the summary counts everything found
+
+
+def test_explain_prints_the_rule_not_a_scan(capsys):
+    code, out = run(capsys, "--explain")
+    assert code == 0
+    assert "ui=lost" in out and "ui=escaped" in out and "ui=crash" in out
+    assert "bold=styled" in out
+    assert "raises: closing tag" in out
+    assert "'[Errno 2]'" in out and "-> nothing" in out
+    assert "scanned" not in out
+
+
+def test_multiple_paths_are_scanned_together(capsys):
+    _, out = run(capsys, BRISTLES, os.path.join(FIXTURES, "clean.py"))
+    assert "scanned 2 files" in out
+    assert out.strip().splitlines()[-1].endswith("in 1 files")
+
+
+def test_a_directory_that_does_not_exist_is_silent_not_fatal(capsys):
+    assert run(capsys, os.path.join(FIXTURES, "nope"))[0] == 0
+
+
+def test_a_non_ascii_message_survives_a_chinese_windows_console(tmp_path):
+    """The report is ASCII, but the scanned text is not, and cp936 has no U+2705."""
+    src = tmp_path / "cli.py"
+    src.write_text("from rich import print\nprint('done \u2705 [ui] caf\u00e9')", encoding="utf-8")
+    env = dict(os.environ, PYTHONIOENCODING="gbk", PYTHONPATH=os.path.join(ROOT, "src"))
+    proc = subprocess.run([sys.executable, "-m", "rich_eaten_brackets", str(src)],
+                          capture_output=True, text=True, encoding="utf-8", errors="replace",
+                          env=env, cwd=ROOT)
+    assert proc.returncode == 1, proc.stderr
+    assert "deletes [ui]" in proc.stdout
+    assert "Traceback" not in proc.stderr, proc.stderr

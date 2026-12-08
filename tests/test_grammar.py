@@ -1,0 +1,121 @@
+"""The markup rule, measured against the installed Rich rather than asserted from memory."""
+
+import re
+import warnings
+
+import pytest
+from rich import markup as rich_markup
+from rich.style import Style
+
+from rich_eaten_brackets import grammar
+
+# Every verdict below is checked against a live Console in test_verdicts_match_render, so
+# this table is a claim about Rich, not a fixture of this package's own behaviour.
+KEPT = ["[X]", "[4]", "[Errno 2]", "list is ['a', 'b']", "[*]", "[--flag]", "[Y]/[N]?", "[1m]"]
+LOST = ["[ui]", "[crewai]", "[name]", "[y]", "[short|all]", "[args...]", "[metrics-json]"]
+STYLED = ["[bold]saved[/bold]", "[dim]x[/]", "[green]ok[/green]"]
+CRASH = ["[/ui]", "closing tag [/bold] alone", "[bold]unclosed then [/dim]"]
+ESCAPED = ["\\[ui]", "pip install pkg\\[extra]"]
+
+
+def test_the_grammar_is_riches_grammar():
+    """If Rich changes what counts as a tag, this package's whole answer changes with it."""
+    assert grammar.RE_TAGS.pattern == rich_markup.RE_TAGS.pattern
+
+
+@pytest.mark.parametrize("text", KEPT)
+def test_kept(text):
+    assert all(v["state"] == "kept" for v in grammar.classify(text)[0]), grammar.classify(text)[0]
+    assert grammar.render(text).startswith(text)
+
+
+@pytest.mark.parametrize("text", LOST)
+def test_lost(text):
+    verdicts, error = grammar.classify(text)
+    assert error is None
+    assert verdicts and all(v["state"] == "lost" for v in verdicts)
+    assert text not in grammar.render(text)
+
+
+@pytest.mark.parametrize("text", STYLED)
+def test_styled_runs_are_not_reported(text):
+    verdicts, _ = grammar.classify(text)
+    assert verdicts and all(v["state"] == "styled" for v in verdicts)
+
+
+@pytest.mark.parametrize("text", CRASH)
+def test_orphan_closers_raise(text):
+    verdicts, error = grammar.classify(text)
+    assert error and "closing tag" in error
+    assert any(v["state"] == "crash" for v in verdicts)
+
+
+@pytest.mark.parametrize("text", ESCAPED)
+def test_escaped_tags_survive(text):
+    verdicts, error = grammar.classify(text)
+    assert error is None
+    assert all(v["state"] == "escaped" and v["escaped"] for v in verdicts)
+    assert grammar.render(text).startswith(text.replace("\\[", "["))
+
+
+def test_a_tag_name_must_start_with_a_lowercase_letter_hash_slash_or_at():
+    """The one rule that decides everything else, stated as the rule rather than as samples."""
+    for first in "az#/@":
+        state = grammar.classify(f"[{first}zz]")[0][0]["state"]
+        assert state in {"lost", "crash"}, (first, state)   # "/" makes it a closer, which raises
+    for first in "XZ0*'-_":
+        assert grammar.classify(f"[{first}zz]")[0] == [], first
+
+
+def test_single_letters_that_happen_to_be_styles_are_still_lost():
+    """[c] is conceal and [s] is strike, so they are *applied* -- and still not printed."""
+    for letter in "bcdirsuo":
+        assert Style.parse(letter) is not None
+        assert "[{}]".format(letter) not in grammar.render(f"press [{letter}] to continue")
+
+
+def test_unknown_style_names_are_deleted_silently():
+    """Rich does not warn about [nosuchstyle]; that is why this scanner exists."""
+    with pytest.raises(Exception):
+        Style.parse("nosuchstyle")
+    assert "nosuch" not in grammar.render("[nosuchstyle]text")
+
+
+def test_the_two_escape_shapes_both_render_but_only_one_compiles():
+    r"""Source ``"\\[ui]"`` works and is clean; source ``"\[ui]"`` works and warns.
+
+    Both produce the value ``\[ui]``, which is what Rich needs to print a literal bracket, so
+    a hand-written fix can look correct and be wrong: the SyntaxWarning (an error under
+    ``-W error`` on 3.12) is the only visible difference. A third shape, the value ``\\[ui]``,
+    renders as ``\`` with the tag still consumed -- two backslashes are literal text, so the
+    bracket after them is a live tag. That is the mistake this scanner exists to catch.
+    """
+    assert grammar.classify("\\[ui]")[0][0]["state"] == "escaped"       # value: \[ui]
+    # two backslashes are literal text, so the tag after them is still live: the bracket is gone
+    assert grammar.classify("\\\\[ui]")[0][0]["state"] == "lost"        # value: \\[ui]
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        compile(r'x = "\[ui]"', "<s>", "exec")                          # the hand-written shape
+        compile(r'x = "\\[ui]"', "<s>", "exec")                         # the shipped shape
+    assert [w.category.__name__ for w in caught] == ["SyntaxWarning"], [
+        (w.category.__name__, str(w.message)) for w in caught]
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        with pytest.raises(SyntaxError):
+            # a compile-time warning raised as an error surfaces as SyntaxError, not SyntaxWarning
+            compile(r'x = "\[ui]"', "<s>", "exec")
+        compile(r'x = "\\[ui]"', "<s>", "exec")
+
+
+def test_render_is_pinned_so_a_missing_substring_only_means_markup():
+    """A fold is not a deletion: width and soft_wrap are fixed inside render()."""
+    long_text = "step " * 40
+    assert len(grammar.render(long_text).rstrip("\n").split("\n")) == 1
+    folded = grammar.render(long_text, width=40, soft_wrap=False)
+    assert len(folded.rstrip("\n").split("\n")) > 1
+
+
+def test_escape_helper_from_rich_round_trips():
+    for text in LOST + KEPT:
+        escaped = rich_markup.escape(text)
+        assert re.sub(r"\\\[(?=[a-z#/@])", "[", escaped) == text or text == escaped

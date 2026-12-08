@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rich-eaten-brackets"
+version = "0.1.0"
+description = "Find the brackets Rich deletes from a CLI's own messages before a user has to."
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "MIT" }
+keywords = ["rich", "markup", "cli", "linter", "console"]
+classifiers = [
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Topic :: Software Development :: Quality Assurance",
+]
+dependencies = ["rich>=11.0"]
+
+[project.scripts]
+rich-eaten-brackets = "rich_eaten_brackets.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

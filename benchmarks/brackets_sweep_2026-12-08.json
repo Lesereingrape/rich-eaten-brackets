@@ -1,0 +1,201 @@
+{
+ "generated": "2026-12-08T15:41:15Z",
+ "trees": [
+  {
+   "repo": "mcp-agent (microsoft)",
+   "root": "D:/githubPR&Project/work/scratch/sweep9/mcp-agent-main",
+   "files_scanned": 596,
+   "by_state": {
+    "lost": 26,
+    "crash": 1,
+    "wrapped": 4
+   },
+   "lost_by_sink": {
+    "print": 8,
+    "console.print": 18
+   },
+   "files_with_findings": 9,
+   "examples": [
+    {
+     "repo": "mcp-agent (microsoft)",
+     "file": "examples/basic/streaming_demo/main.py",
+     "line": 154,
+     "sink": "console.print",
+     "state": "crash",
+     "token": null,
+     "before": " [/I]",
+     "after": "",
+     "stderr": false
+    }
+   ]
+  },
+  {
+   "repo": "opentelemetry-python",
+   "root": "D:/githubPR&Project/work/scratch/sweep9/opentelemetry-python-main",
+   "files_scanned": 870,
+   "by_state": {
+    "lost": 0,
+    "crash": 0,
+    "wrapped": 0
+   },
+   "lost_by_sink": {},
+   "files_with_findings": 0,
+   "examples": []
+  },
+  {
+   "repo": "kombu (celery)",
+   "root": "D:/githubPR&Project/work/scratch/sweep9/kombu-main",
+   "files_scanned": 195,
+   "by_state": {
+    "lost": 0,
+    "crash": 0,
+    "wrapped": 0
+   },
+   "lost_by_sink": {},
+   "files_with_findings": 0,
+   "examples": []
+  },
+  {
+   "repo": "botocore 1.44.20",
+   "root": "D:/githubPR&Project/work/scratch/sweep9/botocore-1.44.20",
+   "files_scanned": 292,
+   "by_state": {
+    "lost": 0,
+    "crash": 0,
+    "wrapped": 0
+   },
+   "lost_by_sink": {},
+   "files_with_findings": 0,
+   "examples": []
+  },
+  {
+   "repo": "aiohttp",
+   "root": "D:/githubPR&Project/work/scratch/sweep9/aiohttp-master",
+   "files_scanned": 173,
+   "by_state": {
+    "lost": 0,
+    "crash": 0,
+    "wrapped": 0
+   },
+   "lost_by_sink": {},
+   "files_with_findings": 0,
+   "examples": []
+  },
+  {
+   "repo": "locust",
+   "root": "D:/githubPR&Project/work/repos/locust",
+   "files_scanned": 156,
+   "by_state": {
+    "lost": 0,
+    "crash": 0,
+    "wrapped": 0
+   },
+   "lost_by_sink": {},
+   "files_with_findings": 0,
+   "examples": []
+  },
+  {
+   "repo": "deepeval (confident-ai)",
+   "root": "D:/githubPR&Project/work/repos/deepeval",
+   "files_scanned": 2132,
+   "by_state": {
+    "lost": 1,
+    "crash": 0,
+    "wrapped": 23
+   },
+   "lost_by_sink": {
+    "print": 1
+   },
+   "files_with_findings": 18,
+   "examples": []
+  },
+  {
+   "repo": "crewai",
+   "root": "D:/githubPR&Project/work/repos/crewai",
+   "files_scanned": 1451,
+   "by_state": {
+    "lost": 2,
+    "crash": 0,
+    "wrapped": 17
+   },
+   "lost_by_sink": {
+    "console.print": 2
+   },
+   "files_with_findings": 8,
+   "examples": []
+  },
+  {
+   "repo": "astrbot",
+   "root": "D:/githubPR&Project/work/repos/astrbot",
+   "files_scanned": 886,
+   "by_state": {
+    "lost": 0,
+    "crash": 0,
+    "wrapped": 0
+   },
+   "lost_by_sink": {},
+   "files_with_findings": 0,
+   "examples": []
+  },
+  {
+   "repo": "PraisonAI legacy CLI file",
+   "root": "D:/githubPR&Project/work/scratch/praison_final",
+   "files_scanned": 7,
+   "by_state": {
+    "lost": 21,
+    "crash": 0,
+    "wrapped": 19
+   },
+   "lost_by_sink": {
+    "print": 21
+   },
+   "files_with_findings": 6,
+   "examples": [
+    {
+     "repo": "PraisonAI legacy CLI file",
+     "file": "orig/src/praisonai/praisonai/cli/legacy/subcommand_handlers.py",
+     "line": 180,
+     "sink": "print",
+     "state": "lost",
+     "token": "[name]",
+     "before": "  praisonai memory checkpoint [name]       - Create checkpoint",
+     "after": "  praisonai memory checkpoint        - Create checkpoint\n",
+     "stderr": false
+    },
+    {
+     "repo": "PraisonAI legacy CLI file",
+     "file": "orig/src/praisonai/praisonai/cli/legacy/subcommand_handlers.py",
+     "line": 676,
+     "sink": "print",
+     "state": "lost",
+     "token": "[args...]",
+     "before": "[red]ERROR: Name and command required. Usage: praisonai mcp create <name> <command> [args.",
+     "after": "ERROR: Name and command required. Usage: praisonai mcp create <name> <command> \n",
+     "stderr": false
+    },
+    {
+     "repo": "PraisonAI legacy CLI file",
+     "file": "orig/src/praisonai/praisonai/cli/legacy/subcommand_handlers.py",
+     "line": 1038,
+     "sink": "print",
+     "state": "lost",
+     "token": "[n]",
+     "before": "  [n] Cancel",
+     "after": "   Cancel\n",
+     "stderr": false
+    },
+    {
+     "repo": "PraisonAI legacy CLI file",
+     "file": "orig/src/praisonai/praisonai/cli/legacy/subcommand_handlers.py",
+     "line": 1036,
+     "sink": "print",
+     "state": "lost",
+     "token": "[y]",
+     "before": "  [y] Use this message and commit",
+     "after": "   Use this message and commit\n",
+     "stderr": false
+    }
+   ]
+  }
+ ]
+}

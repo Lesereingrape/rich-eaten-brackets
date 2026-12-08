@@ -1,0 +1,87 @@
+"""``python -m rich_eaten_brackets [path ...]`` -- one line per bracket the user loses."""
+
+import argparse
+import json
+import os
+import sys
+
+from . import grammar
+from .scan import python_files, scan_file, summarize
+
+
+def _rel(path):
+    try:
+        return os.path.relpath(path).replace(os.sep, "/")
+    except ValueError:
+        # Windows: the scanned tree can sit on another drive than the shell's cwd
+        return path.replace(os.sep, "/")
+
+
+def _show(f):
+    where = f"{_rel(f['path'])}:{f['line']}"
+    sink = f["sink"] + (" ->stderr" if f["stderr"] else "")
+    if f["state"] == "crash":
+        what = f["token"] or "an unmatched closing tag"
+        return f"{where}: {sink} raises on {what}: {f['why'][:110]}"
+    if f["state"] == "wrapped":
+        return f"{where}: {sink} re-folds at 80 columns: {f['source'][:60]!r}"
+    after = (f.get("after") or "").strip().replace("\n", " ")
+    return (f"{where}: {sink} deletes {f['token']}\n"
+            f"    printed: {f['source'][:78]!r}\n"
+            f"    shown : {after[:78]!r}")
+
+
+def _states(value):
+    """Comma-separated, so ``--state crash src`` cannot steal the path as a verdict."""
+    wanted = [part for part in value.split(",") if part]
+    bad = [part for part in wanted if part not in {"lost", "crash", "wrapped", "all"}]
+    if bad or not wanted:
+        raise argparse.ArgumentTypeError(
+            f"unknown verdict(s): {', '.join(bad)}" if bad else "give at least one verdict")
+    return wanted
+
+
+def main(argv=None):
+    # The report quotes source text, which can hold anything; a cp936 console would abort on it.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+    ap = argparse.ArgumentParser(prog="rich_eaten_brackets")
+    ap.add_argument("paths", nargs="*", default=["."])
+    ap.add_argument("--json", action="store_true", help="machine-readable findings")
+    ap.add_argument("--state", type=_states, default=["lost", "crash"], metavar="STATE[,STATE]",
+                    help="which verdicts to report (default: lost,crash; also wrapped, all)")
+    ap.add_argument("--max", type=int, default=200, help="cap the printed findings")
+    ap.add_argument("--explain", action="store_true", help="print the markup rule table and exit")
+    args = ap.parse_args(argv)
+
+    if args.explain:
+        probes = ["[ui]", "[Errno 2]", "[X]", "[c]", "[/ui]", "\\[ui]", "[bold]x[/bold]"]
+        for probe in probes:
+            verdicts, error = grammar.classify(probe)
+            states = ",".join(f"{v['name']}={v['state']}" for v in verdicts) or "nothing"
+            print(f"{probe!r:22s} -> {states}" + (f"  raises: {error[:40]}" if error else ""))
+        return 0
+
+    findings, scanned = [], 0
+    for root in args.paths:
+        for path in python_files(root):
+            scanned += 1
+            findings.extend(scan_file(path))
+    wanted = set(args.state)
+    shown = [f for f in findings if f["state"] in wanted] if "all" not in wanted else findings
+
+    if args.json:
+        print(json.dumps({"summary": summarize(findings, scanned), "findings": shown}, indent=1))
+    else:
+        for f in shown[: args.max]:
+            print(_show(f))
+        counts = summarize(findings, scanned)
+        print(f"scanned {counts['scanned']} files -> {len(shown)} findings "
+              f"(lost={counts.get('lost', 0)} crash={counts.get('crash', 0)} "
+              f"wrapped={counts.get('wrapped', 0)}) in {counts['files']} files")
+    return 1 if shown else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

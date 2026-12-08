@@ -1,1 +1,151 @@
-# rich-eaten-brackets
+# `pip install praisonai[ui]` prints `pip install praisonai`
+
+Rich is the nicest way to make a Python CLI look good, and it has one silent failure mode:
+**brackets the author meant as text are markup**. `[ui]`, `[y]`, `[name]`, `pkg[extra]` are deleted
+before the reader sees them; an unmatched `[/ui]` raises `MarkupError` and prints nothing at all.
+Rich does not warn. The tests usually do not catch it either, because they assert on the string
+that was passed to `print`, not on what came out of the terminal.
+
+`rich-eaten-brackets` reads a source tree, works out **which `print` is actually Rich's**, and
+reports the brackets a user will lose -- with the line it printed and the line the user sees.
+
+```bash
+pip install rich-eaten-brackets
+rich-eaten-brackets src/                     # or: python -m rich_eaten_brackets [path ...]
+```
+
+## What a finding looks like
+
+```
+$ rich-eaten-brackets tests/fixtures/bristles.py
+tests/fixtures/bristles.py:23: print deletes [crewai]
+    printed: 'install the [crewai] package first'
+    shown : 'install the  package first'
+tests/fixtures/bristles.py:24: print deletes [y]
+    printed: 'continue? [y]/[n]'
+    shown : 'continue? /'
+tests/fixtures/bristles.py:30: print ->stderr deletes [ui]
+tests/fixtures/bristles.py:52: print raises on an unmatched closing tag: closing tag '[/ui]' at position 0 doesn't match any open tag
+scanned 1 files -> 14 findings (lost=12 crash=2 wrapped=1) in 1 files
+```
+
+Exit code is `1` when anything was reported, so it fits a CI gate. `--json` gives the same findings
+with the rendered `before`/`after` strings, `--state lost,crash,wrapped` picks the verdicts, and
+`--explain` prints the rule table instead of scanning.
+
+## The rule
+
+Rich's parser is one regex, `rich.markup.RE_TAGS`:
+
+```python
+((\\*)\[([a-z#/@][^[]*?)])
+```
+
+A bracket pair is a tag **only when its first character is `a-z`, `#`, `/` or `@`**. That single
+fact decides everything a CLI can safely print:
+
+| you wrote | Rich does | verdict |
+| --- | --- | --- |
+| `[ui]`, `[y]`, `[name]`, `pkg[extra]`, `[args...]` | consumed, text gone | **lost** |
+| `[c]`, `[s]`, `[d]`, `[o]` | parsed as a style, applied, tag gone -- still not printed | **lost** |
+| `[nosuchstyle]` | consumed silently (an unknown style is not an error) | **lost** |
+| `[bold]x` with no closer | consumed, tag gone | **lost** |
+| `[/ui]` alone | `MarkupError` -- nothing in that call reaches the screen | **crash** |
+| `[X]`, `[4]`, `[Errno 2]`, `['a', 'b']`, `[*]`, `[--flag]`, `[Y]/[N]?` | not a tag, printed as written | kept |
+| `[bold]saved[/bold]`, `[dim]x[/]` | intentional styling | styled |
+| `\[ui]` (an odd number of backslashes) | escaped, printed as `[ui]` | escaped |
+| a >80-column literal through `rich.print` | re-folded when piped or redirected | wrapped |
+
+`grammar.py` keeps that regex as a constant and `tests/test_grammar.py` asserts it is still
+`rich.markup.RE_TAGS.pattern`, so if Rich ever changes the grammar the suite fails instead of the
+README quietly going stale. Every verdict is then checked against a live `Console`, because the
+regex alone cannot tell `\[ui]` (survives) from `[ui]` (does not).
+
+## Which `print` this follows
+
+A missing bracket only matters if the sink runs Rich's parser, so the scanner resolves the binding
+rather than grepping for `print(`:
+
+```python
+from rich import print                 # print(...)
+from rich import print as pretty       # pretty(...)
+import rich                            # rich.print(...)
+import rich.console                    # rich.console.print(...)
+c = Console(); c.print(...)            # any name bound to a Console instance
+Console().print(...)                   # a freshly built one
+from rich import Console as C          # C().print(...)
+from rich import get_console           # get_console().print(...) / g = get_console(); g.print(...)
+```
+
+A `from rich import print` inside a function shadows the builtin for that function; a name that
+gets rebound stops being a sink for that function. `file=sys.stderr` is flagged, because that is
+the copy a pipe or a test harness reads, not the one a human watches.
+
+## What it declines to report
+
+- the builtin `print` and `logging.*` -- no markup parser runs, nothing is lost;
+- a token whose span touches an f-string hole: `f"[{colour}]"` is not a static literal, and
+  masking holes with anything that cannot be a style name invents a `MarkupError` the shipped code
+  cannot raise (see `binding.HOLE_FILLER`);
+- a `print` in a file that does not parse, and files under `build/`, `venv/`, `node_modules/`,
+  `.git/`, `site-packages/` and friends;
+- names rebound mid-function -- it misses the call rather than telling you to escape a name it
+  cannot prove is Rich's.
+
+False alarms cost review trust; misses cost nothing. Every one of those choices is pinned by a test.
+
+## Validated against
+
+`python -m rich_eaten_brackets` over the trees checked out on the machine this was written on
+(`benchmarks/brackets_sweep_2026-12-08.json` holds what `benchmarks/sweep_real.py` measured, and the
+counts are reproducible from it; they are local snapshots, not today's upstream HEAD):
+
+| tree | files scanned | lost | crash | wrapped |
+| --- | --- | --- | --- | --- |
+| mcp-agent (microsoft) | 596 | 26 | 1 | 4 |
+| deepeval (confident-ai) | 2132 | 1 | 0 | 23 |
+| crewai | 1451 | 2 | 0 | 17 |
+| PraisonAI legacy CLI file | 7 | 21 | 0 | 19 |
+| astrbot | 886 | 0 | 0 | 0 |
+| opentelemetry-python | 870 | 0 | 0 | 0 |
+| locust | 156 | 0 | 0 | 0 |
+| kombu (celery) | 195 | 0 | 0 | 0 |
+| botocore 1.44.20 | 292 | 0 | 0 | 0 |
+| aiohttp | 173 | 0 | 0 | 0 |
+
+The zeros are the point of the negative rows: a project that does not print through Rich reports
+nothing, so the report can be added to CI without a wall of noise. The PraisonAI row is the defect
+behind [MervinPraison/PraisonAI#7185](https://github.com/MervinPraison/PraisonAI/pull/7185) and
+#7187 -- 21 install hints whose package names and menu letters never reached a terminal.
+
+## Tests
+
+```bash
+python -m pytest                 # 88 passed
+```
+
+The suite is written against installed Rich, not against this package's own behaviour:
+`tests/test_grammar.py` measures every verdict table against a live `Console`,
+`tests/fixtures/bristles.py` is a defect file that marks its own expected verdicts in comments so
+the scanner is graded against the fixture instead of a hand-kept table, and
+`tests/test_cli.py` covers `--json`, `--state`, `--explain`, `--max`, exit codes, and a Windows
+stdout set to `gbk`. Everything passes on rich 14.3.4 and rich 15.0.0.
+
+## Prior art
+
+Rich's own documentation says to escape with `rich.markup.escape` or `\[`, and `rich.markup.escape`
+is exactly what the fix looks like -- what is missing is a way to find *where* it is needed. This is
+that finder: the grammar is taken from Rich's `RE_TAGS`, the verdicts from a real `Console`, and the
+binding analysis from the AST. If a tool like this already exists, open an issue with a link and I
+will point the README at it.
+
+## What this does not claim
+
+It does not prove the program is correct, only that these literals will be damaged by the markup
+parser. It does not follow a sink across a function or module boundary, so a wrapper like
+`def emit(x): console.print(x)` hides its callers' brackets. It cannot judge an interpolated token.
+It does not patch files. And it is not a security tool: a deleted bracket is a wrong message, and a
+`MarkupError` in a confirmation prompt fails closed -- the human is never asked, which is a bug
+worth fixing precisely because it is not a bypass.
+
+MIT licensed.
