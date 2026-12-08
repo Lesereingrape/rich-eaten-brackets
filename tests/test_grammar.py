@@ -233,3 +233,35 @@ def test_a_vocabulary_name_is_demoted_and_an_unknown_one_is_not():
     assert grammar.classify("[thinking]Assessing issue", vocabulary={"thinking"})[0][0]["state"] \
         == "styled"
     assert grammar.classify("[thinking]Assessing issue")[0][0]["state"] == "lost"
+
+
+def test_link_opener_is_markup_not_a_lost_word():
+    """Rich renders `[link=target]` as a hyperlink and keeps the text (measured, rich 14.3.4/15.0.0).
+
+    ansible-lint's own console demo writes `[link=https://google.com]google.com[/link]`, and a scanner
+    that only asks `Style.parse` calls the name unparseable and reports the tag as a deleted word.
+    """
+    from rich.markup import render as rich_render
+
+    from rich_eaten_brackets import grammar
+
+    markup = "see [link=https://example.com]the docs[/link] now"
+    assert "the docs" in rich_render(markup).plain  # Rich itself loses nothing
+    verdicts = [v for v in grammar.classify(markup)[0]]
+    states = {v["name"]: v["state"] for v in verdicts}
+    assert states["link=https://example.com"] == "styled"
+
+    # an unclosed link still keeps its words, so it is styled with the `unclosed` note attached
+    verdict = [v for v in grammar.classify("open [link=/tmp/x]path")[0]
+               if v["name"] == "link=/tmp/x"][0]
+    assert verdict["state"] == "styled" and verdict["unclosed"] is True
+
+
+def test_an_unpaired_theme_name_is_still_reported():
+    """The link rule must not become a licence for every unknown name: `[casing]` is still a finding."""
+    from rich_eaten_brackets import grammar
+
+    verdict = [v for v in grammar.classify(
+        "foo [error]dimmed[/] [link=https://x.com]name[casing][/link]")[0]
+        if v["name"] == "casing"][0]
+    assert verdict["state"] == "lost"

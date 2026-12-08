@@ -1,0 +1,202 @@
+{
+ "generated": "2026-12-08T21:40:57Z",
+ "build": "0.2.3",
+ "trees": [
+  {
+   "repo": "ansible/ansible-lint",
+   "sha": "9df622993b27a804a4054658041a72a54dfccb43",
+   "branch": "main",
+   "default_branch_tip": "9df622993b27a804a4054658041a72a54dfccb43",
+   "measured_at_tip": true,
+   "stars": 3942,
+   "files_scanned": 187,
+   "by_state": {
+    "lost": 1,
+    "crash": 0,
+    "wrapped": 0
+   },
+   "files_with_findings": 1,
+   "provenance": "codeload tarball at the pinned sha",
+   "snapshot_check": {
+    "api_py_files": 187,
+    "api_after_skip_dirs": 187,
+    "scanner_files": 187,
+    "truncated": false
+   },
+   "examples": [
+    {
+     "file": "src/ansiblelint/output.py",
+     "line": 436,
+     "sink": "console.print",
+     "token": "[casing]",
+     "state": "lost",
+     "before": "foo [error]dimmed[/] [link=https://google.com]name[casing][/link]"
+    }
+   ]
+  },
+  {
+   "repo": "httpie/cli",
+   "sha": "5b604c37c6c67e18e7c3e9aee6c88a8c22b98345",
+   "branch": "master",
+   "default_branch_tip": "5b604c37c6c67e18e7c3e9aee6c88a8c22b98345",
+   "measured_at_tip": true,
+   "stars": 38830,
+   "files_scanned": 133,
+   "by_state": {
+    "lost": 0,
+    "crash": 0,
+    "wrapped": 0
+   },
+   "files_with_findings": 0,
+   "provenance": "codeload tarball at the pinned sha",
+   "snapshot_check": {
+    "api_py_files": 133,
+    "api_after_skip_dirs": 133,
+    "scanner_files": 133,
+    "truncated": false
+   },
+   "examples": []
+  },
+  {
+   "repo": "cookiecutter/cookiecutter",
+   "sha": "c88fbe921c97c58b65f1883ba90a0ab53cc91b34",
+   "branch": "main",
+   "default_branch_tip": "c88fbe921c97c58b65f1883ba90a0ab53cc91b34",
+   "measured_at_tip": true,
+   "stars": 25187,
+   "files_scanned": 90,
+   "by_state": {
+    "lost": 0,
+    "crash": 0,
+    "wrapped": 0
+   },
+   "files_with_findings": 0,
+   "provenance": "codeload tarball at the pinned sha",
+   "snapshot_check": {
+    "api_py_files": 90,
+    "api_after_skip_dirs": 90,
+    "scanner_files": 90,
+    "truncated": false
+   },
+   "examples": []
+  },
+  {
+   "repo": "ansible/molecule",
+   "sha": "846339b52140a99267e568674a5837340ee66f9b",
+   "branch": "main",
+   "default_branch_tip": "846339b52140a99267e568674a5837340ee66f9b",
+   "measured_at_tip": true,
+   "stars": 4174,
+   "files_scanned": 161,
+   "by_state": {
+    "lost": 0,
+    "crash": 0,
+    "wrapped": 0
+   },
+   "files_with_findings": 0,
+   "provenance": "codeload tarball at the pinned sha",
+   "snapshot_check": {
+    "api_py_files": 161,
+    "api_after_skip_dirs": 161,
+    "scanner_files": 161,
+    "truncated": false
+   },
+   "examples": []
+  },
+  {
+   "repo": "nornir-automation/nornir",
+   "sha": "fabbd15abed0dc7dade96f83ed7cbbaa93b8f98d",
+   "branch": "main",
+   "default_branch_tip": "fabbd15abed0dc7dade96f83ed7cbbaa93b8f98d",
+   "measured_at_tip": true,
+   "stars": 1643,
+   "files_scanned": 49,
+   "by_state": {
+    "lost": 0,
+    "crash": 0,
+    "wrapped": 0
+   },
+   "files_with_findings": 0,
+   "provenance": "codeload tarball at the pinned sha",
+   "snapshot_check": {
+    "api_py_files": 49,
+    "api_after_skip_dirs": 49,
+    "scanner_files": 49,
+    "truncated": false
+   },
+   "examples": []
+  },
+  {
+   "repo": "pypa/pipenv",
+   "sha": "a97b5b48cdd2b6fdb41621d86330eb371b6622ac",
+   "branch": "main",
+   "default_branch_tip": "a97b5b48cdd2b6fdb41621d86330eb371b6622ac",
+   "measured_at_tip": true,
+   "stars": 25015,
+   "files_scanned": 804,
+   "by_state": {
+    "lost": 0,
+    "crash": 0,
+    "wrapped": 0
+   },
+   "files_with_findings": 0,
+   "provenance": "codeload tarball at the pinned sha",
+   "snapshot_check": {
+    "api_py_files": 823,
+    "api_after_skip_dirs": 804,
+    "scanner_files": 804,
+    "truncated": false
+   },
+   "examples": []
+  }
+ ],
+ "errors": [
+  {
+   "repo": "huggingface/cli",
+   "error": "GET /repos/huggingface/cli -> 404: no such repository (the HF CLI ships in huggingface/huggingface_hub, already measured)"
+  },
+  {
+   "repo": "dagster-io/dagster",
+   "error": "tarfile.extractall -> WinError 206 (paths past MAX_PATH); unmeasurable on this box, needs the clone route used for spack and ansible"
+  }
+ ],
+ "note": "Six more well-known-team trees, scanned with the link rule added in 0.2.3. ansible-lint is the tree that found that rule: 0.2.2 reported three `lost` tags in src/ansiblelint/output.py's `__main__` demo and two of them are `[link=url]` openers, which Rich renders as a hyperlink while keeping every word, so they were never defects. One finding survives and is genuine: `[casing]` on output.py:436 is an ansible-lint rule tag (name[casing], rules/name.py:40) printed inside a link label, and the render really does drop the word. It sits in a developer-only `if __name__ == \"__main__\":` block that no user of that tool runs, so no PR was filed. The remaining five report nothing, and two more trees are recorded as errors rather than zeros: huggingface/cli does not exist as a repository, and dagster's tarball cannot be extracted on Windows.",
+ "combined_with_all_prior_artifacts": {
+  "trees": 50,
+  "files": 60575,
+  "by_state": {
+   "lost": 72,
+   "crash": 1,
+   "wrapped": 114
+  }
+ },
+ "measured_with": {
+  "rich": "14.3.4",
+  "output.py:435": {
+   "literal": "foo [error]dimmed[/] [link=https://google.com]google.com[/link]",
+   "plain": "foo dimmed google.com",
+   "spans": [
+    "Span(4, 10, 'error')",
+    "Span(11, 21, 'link https://google.com')"
+   ]
+  },
+  "output.py:436": {
+   "literal": "foo [error]dimmed[/] [link=https://google.com]name[casing][/link]",
+   "plain": "foo dimmed name",
+   "spans": [
+    "Span(4, 10, 'error')",
+    "Span(11, 15, 'link https://google.com')",
+    "Span(15, 15, 'casing')"
+   ]
+  },
+  "style_parse_raises": [
+   "link=https://google.com",
+   "casing",
+   "error",
+   "repr.number"
+  ],
+  "repr.number in rich.theme.DEFAULT_STYLES": true,
+  "error in rich.theme.DEFAULT_STYLES": false,
+  "how_0.2.2_silences_the_surviving_tags": "each of [error], [repr.number], [repr.path] is closed by its own [/] in the same literal, so the closers (not Style.parse) are what keep them out of the report"
+ }
+}

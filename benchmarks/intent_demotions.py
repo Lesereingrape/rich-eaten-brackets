@@ -75,6 +75,7 @@ CLOSED = "closes its own run"
 VOCAB = "the file pairs this name"
 GLUED = "the tag opens the run it styles"
 SPEC = "a full style spec heads the message"
+LINK = "a link opener keeps its text"
 
 
 def consumed(markup):
@@ -94,6 +95,11 @@ def step_for(markup, span, name, vocabulary):
     if name in vocabulary:
         return VOCAB
     leading = not markup[:span[0]].strip()
+    # A `[link=target]` opener is markup whatever follows it: Rich renders the text as a hyperlink and
+    # keeps every word, and the name is not something `Style.parse` accepts, so the style questions
+    # below would never see it. This has to agree with `grammar.classify`.
+    if grammar.is_link_tag(name):
+        return LINK
     # The shipped rule keeps only a space or a tab between a tag and its text, so the glued shape is
     # styling wherever it sits; a full style spec (every word longer than one character) heads a
     # message even when a space follows it. This reconstruction has to agree with `grammar.classify`.
@@ -181,6 +187,9 @@ def audit(label, root):
 
 
 def main():
+    # ensure_ascii=False, and a scanned literal can carry a glyph the console's own codepage (cp936 on
+    # this box) cannot encode, so the JSON channel is pinned to UTF-8 before anything is written.
+    sys.stdout.reconfigure(encoding="utf-8")
     rows = []
     for label, root, sha in TREES:
         rows.append(audit(label, root))

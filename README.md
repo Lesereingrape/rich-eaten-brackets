@@ -102,17 +102,21 @@ consumed tags -- 1,421 close their own run, 79 open the run they style, 9 are na
 elsewhere, 2 are full style specs heading a message -- and leaves 67 findings. The reconstruction is
 checked against the shipped scanner rather than trusted: `unexplained` counts the tags the two disagree
 on and is 0 in every row, and `now_tags` equals the CLI's own count everywhere. No demotion eats a word
-written outside its brackets. On the noisy trees the ratio is the whole
+written outside its brackets. 0.2.3 re-ran the whole audit
+(`benchmarks/intent_demotions_2026-12-09c.json`) and every row's counts reproduce, with the fourth
+evidence kind demoting **0** tags in these eighteen trees -- the link rule's effect lives entirely in the
+ansible-lint tree, which is why it was measured across the full table instead (see below). On the noisy
+trees the ratio is the whole
 point: mcp-agent goes 430 consumed tags down to 25 findings, PraisonAI's legacy CLI 393 down to 21, and
 apache/airflow -- 8,066 files, 149 consumed tags, mostly its own CLI's status lines
 (`rich.print("[green]All ok. Providers Manager was not initialized during the CLI parsing.")`) --
 down to none.
 
 A CI gate that starts by telling a maintainer to escape their styling gets its next report ignored,
-so the verdict asks a second question -- did the author mean markup? -- and accepts three pieces of
-evidence from the code: this literal closes the run, the same file pairs this name elsewhere, or the
-tag opens the message -- its text glued to it, or the block on the next line -- under a name Rich
-parses as a style. With that rule the
+so the verdict asks a second question -- did the author mean markup? -- and accepts four pieces of
+evidence: this literal closes the run, the same file pairs this name elsewhere, the tag opens the message
+-- its text glued to it, or the block on the next line -- under a name Rich parses as a style, or the tag
+is a `[link=target]` opener. With that rule the
 34 are silent, and the real ones still fire: 21 lost hints in `cli/legacy/` at PraisonAI
 `be03b2cef01c` (the base of #7185) and 0 on `main` today.
 
@@ -159,6 +163,38 @@ rows byte-identical, the six that moved being exactly the six litestar lines abo
 CLI still reports its 21 hints and mcp-agent still 25 plus the one `MarkupError`, so this release moved
 the six tags and nobody else's evidence.
 
+A fourth false positive arrived with a tree nobody had swept before: ansible/ansible-lint
+`9df622993b27`, 187 files, three `lost` tags, all of them inside one
+`if __name__ == "__main__":` demo in `src/ansiblelint/output.py`:
+
+```python
+console.print("foo [error]dimmed[/] [link=https://google.com]google.com[/link]")    # :435
+console.print("foo [error]dimmed[/] [link=https://google.com]name[casing][/link]")  # :436
+```
+
+Those are correctly-written links. Rich turns `[link=target]text[/link]` into a hyperlink span and keeps
+every word -- rendering line 435 gives the plain text `foo dimmed google.com` carrying
+`Span(11, 21, 'link https://google.com')` (measured on rich 14.3.4). But `Style.parse` *raises* on
+`link=https://google.com`: the `=` is handled by the markup renderer, not by the style parser. So a
+verdict that asks only "does this name parse as a style?" calls a working feature a deleted word. 0.2.3
+adds a fourth piece of evidence for it, `grammar.is_link_tag` -- the only one of the four that reads the
+name's shape instead of the code around it. It was counted before shipping:
+`benchmarks/link_rule_blast_radius_2026-12-09.json` re-scans 47 of the 50 trees with 0.2.2 and again with
+0.2.3, and 24 of the files it locates contain `[link=`, yet the rule moves **zero** findings anywhere
+except the tree that inspired it, where ansible-lint goes from 3 lost tags to 1.
+
+The one that survives is genuine, and it is still not worth a PR. `[casing]` on line 436 is an
+ansible-lint *rule tag* -- `name[casing]`, defined at `src/ansiblelint/rules/name.py:40` -- printed inside
+a link label, and the render really does eat it: `foo dimmed name`, with `casing` gone and only a
+zero-width `Span(15, 15, 'casing')` left where the tag was. A developer block that no user of that tool
+runs is not something to send a maintainer at 21:00 UTC. The line does mark the remaining limit, though:
+`[repr.number]` and `[repr.path]` two lines above are Rich *theme* keys (`"repr.number" in
+rich.theme.DEFAULT_STYLES` is True while `Style.parse("repr.number")` raises), and `[error]` on these two
+lines is not even that -- Rich's `get_style` answers an unknown name with a null style rather than
+raising. What keeps all of those silent is the closer the author wrote, not any judgement of the name: a
+tag that only works because some theme, Rich's or the program's, happens to carry it is invisible to a
+static scan.
+
 ## Which `print` this follows
 
 A missing bracket only matters if the sink runs Rich's parser, so the scanner resolves the binding
@@ -187,6 +223,11 @@ the copy a pipe or a test harness reads, not the one a human watches.
   anywhere in the message, or heading the message even with a space between them when the name is a full
   style spec (see the styled rows of the table -- `[bold red]Failed to evict pod` and
   `[bold red] Invalid argument passed` lose no words, while `  [c] Continue anyway` loses the letter);
+- a `[link=target]` opener, closed by `[/link]` or not: Rich turns it into a hyperlink span whose text
+  reaches the screen (`render("a [link=x]site[/link]")` has the plain text `a site`, measured on rich
+  14.3.4), and the name is not something `Style.parse` accepts, because the `=` is handled by the markup
+  renderer. ansible-lint's console demo wrote exactly that, and 0.2.2 called two of its tags deleted
+  words (see the table);
 - a token whose span touches an f-string hole: `f"[{colour}]"` is not a static literal, and
   masking holes with anything that cannot be a style name invents a `MarkupError` the shipped code
   cannot raise (see `binding.HOLE_FILLER`);
@@ -206,12 +247,13 @@ breakdown and a `provenance`
 field saying whether it is a git clone and at which commit, because a row from a stale clone is not a
 claim about today's upstream. The `@ \`sha\`` rows are fresh default-branch tarballs pulled and pinned
 for a run). `benchmarks/brackets_sweep14_2026-12-09.json` adds eight more well-known-team trees --
-11,353 files, and every one of them zero in all three states -- so the table totals 44 trees and 59,151
-files against the same 72/1/114. Those eight rows are the first ones written with a pinned
-`owner/repo` + `sha` and a `snapshot_check`, which `benchmarks/verify_snapshot.py` re-counts against the
-live git-tree API (it did not pass on the older 36: `sweep_real.py` records a display label and an
-`upstream_tip` short sha there, so those rows are checkable by eye but not machine-re-countable as
-published. That is a gap in the artifact, not a claim that they were verified):
+11,353 files, and every one of them zero in all three states -- and `benchmarks/brackets_sweep16_2026-12-09.json`
+adds six more (1,424 files, one finding), so the table totals 50 trees and 60,575 files against the same
+72/1/114. Those fourteen rows are the ones written with a pinned `owner/repo` + `sha` and a
+`snapshot_check`, which `benchmarks/verify_snapshot.py` re-counts against the live git-tree API (it did
+not pass on the older 36: `sweep_real.py` records a display label and an `upstream_tip` short sha there,
+so those rows are checkable by eye but not machine-re-countable as published. That is a gap in the
+artifact, not a claim that they were verified):
 
 | tree | files scanned | lost | crash | wrapped |
 | --- | --- | --- | --- | --- |
@@ -259,6 +301,12 @@ published. That is a gap in the artifact, not a claim that they were verified):
 | langchain (langchain-ai) @ `7df1c4928078` | 2681 | 0 | 0 | 0 |
 | spack (LLNL) @ `a8157c26d920` (develop, cloned) | 1188 | 0 | 0 | 0 |
 | ansible @ `439ded179564` (devel, cloned) | 1861 | 0 | 0 | 0 |
+| ansible-lint (ansible) @ `9df622993b27` | 187 | 1 | 0 | 0 |
+| httpie (httpie/cli) @ `5b604c37c6c6` | 133 | 0 | 0 | 0 |
+| cookiecutter @ `c88fbe921c97` | 90 | 0 | 0 | 0 |
+| molecule (ansible) @ `846339b52140` | 161 | 0 | 0 | 0 |
+| nornir (nornir-automation) @ `fabbd15abed0` | 49 | 0 | 0 | 0 |
+| pipenv (pypa) @ `a97b5b48cdd2` | 804 | 0 | 0 | 0 |
 
 The All-Hands-AI row is kept as measured rather than dropped, but it is a weak negative: that
 repo's default branch is TypeScript now (18 `.py` files left in the tarball), so it says nothing
@@ -280,6 +328,15 @@ whose collection happens to be called `python/dist`, and those two are scanned o
 so a zero row means "no finding" rather than "not looked at". conan's 1,116 tracked `.py` files against
 1,096 scanned are the same directory rule, and `verify_snapshot.py` reconciles the two numbers instead of
 letting them sit unexplained.
+
+The six trees in `benchmarks/brackets_sweep16_2026-12-09.json` (1,424 files) were scanned with 0.2.3 and
+each row pins the default-branch tip it measured (`measured_at_tip: true`, with `default_branch_tip` next
+to it), so these are current upstream rather than a local snapshot. Five are zeros. ansible-lint's single
+finding is the one described above, and it is the only non-zero row added since the last release. Two more
+repos are recorded as errors and not as clean: `huggingface/cli` returns 404 because the HF CLI ships in
+`huggingface/huggingface_hub`, which is already in the table, and dagster's tarball hits the same
+`WinError 206` spack did -- that one has not been re-run through the clone route yet, so no number for it
+is claimed here either way.
 
 The mcp-agent row is the one tree re-measured from upstream instead of trusted from a local snapshot
 (`benchmarks/mcp_agent_f62d84935081_scan.json` holds the run), and it shows both failure modes in a
@@ -368,7 +425,7 @@ inventing them. It never edits a file, and it exits 1 when it finds one, so it c
 ## Tests
 
 ```bash
-python -m pytest                 # 119 passed, no install step needed
+python -m pytest                 # 121 passed, no install step needed
 ```
 
 `pyproject.toml` sets `pythonpath = ["src"]` for pytest, so that command works on a fresh clone.

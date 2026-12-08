@@ -1,0 +1,80 @@
+{
+ "generated_utc": "2026-12-08T21:33Z",
+ "rich": "14.3.4",
+ "old_build": "0.2.2 (work/scratch/venv_022, published scanner)",
+ "new_build": "0.2.3 (this checkout, src/rich_eaten_brackets)",
+ "method": "the 50 trees named by the four sweep artifacts were located on disk (47 found); every .py file in them was indexed, the 24 containing `[link=` were re-scanned with 0.2.2 and again with 0.2.3 on the same population, and `moved` lists any tree whose per-state counts differ. The 3 trees the walk did not locate are in `supplement`, scanned whole with both builds because ansible-lint is the tree that found the rule.",
+ "note": "the rule added in 0.2.3 is grammar.is_link_tag: `[link=target]` is markup that Rich renders as a hyperlink (its text survives) and `Style.parse` raises on the `=`, so 0.2.2 could only call it a lost word. It moved nothing outside the tree that inspired it -- which is the point of measuring a blast radius before shipping a widening rule rather than after.",
+ "trees_scanned": 47,
+ "link_files": 24,
+ "moved": [],
+ "missing": [],
+ "supplement": {
+  "trees": [
+   {
+    "repo": "ansible/ansible-lint",
+    "root": "sweep16/ansible-lint-9df622993b27",
+    "old": {
+     "files": 187,
+     "findings": 3,
+     "lost": 3,
+     "link_lost": 2,
+     "crash": 0,
+     "wrapped": 0
+    },
+    "new": {
+     "files": 187,
+     "findings": 1,
+     "lost": 1,
+     "link_lost": 0,
+     "crash": 0,
+     "wrapped": 0
+    },
+    "note": "whole-tree scan (not just the files holding `[link=`), because these three trees were not located by the artifact walk"
+   },
+   {
+    "repo": "spack/spack",
+    "root": "sweep15/spack",
+    "old": {
+     "files": 1188,
+     "findings": 0,
+     "lost": 0,
+     "link_lost": 0,
+     "crash": 0,
+     "wrapped": 0
+    },
+    "new": {
+     "files": 1188,
+     "findings": 0,
+     "lost": 0,
+     "link_lost": 0,
+     "crash": 0,
+     "wrapped": 0
+    },
+    "note": "whole-tree scan (not just the files holding `[link=`), because these three trees were not located by the artifact walk"
+   },
+   {
+    "repo": "ansible/ansible",
+    "root": "sweep15/ansible",
+    "old": {
+     "files": 1861,
+     "findings": 0,
+     "lost": 0,
+     "link_lost": 0,
+     "crash": 0,
+     "wrapped": 0
+    },
+    "new": {
+     "files": 1861,
+     "findings": 0,
+     "lost": 0,
+     "link_lost": 0,
+     "crash": 0,
+     "wrapped": 0
+    },
+    "note": "whole-tree scan (not just the files holding `[link=`), because these three trees were not located by the artifact walk"
+   }
+  ],
+  "why": "the sweep16 results file was overwritten by its own rerun (the second batch of repos was launched with the same output name), so ansible-lint -- the tree that found this rule -- was missing from the 47 located trees; spack and ansible are cloned under names the artifact does not carry"
+ }
+}

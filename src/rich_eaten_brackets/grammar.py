@@ -82,6 +82,18 @@ def closes_after(markup, span, name):
     return f"[/{name}]" in tail or "[/]" in tail
 
 
+def is_link_tag(name):
+    """Whether Rich renders this tag as a hyperlink instead of looking it up as a style.
+
+    ``[link=target]`` is markup the same way ``[bold]`` is, and the text after it survives: Rich
+    turns ``a [link=x]site[/link]`` into the text ``a site`` carrying a link span. The name is not
+    parseable by ``Style.parse`` (the ``=`` is handled by the markup renderer, not the style
+    parser), so a scanner that only asks ``Style.parse`` calls a correctly-written link a lost
+    word. Measured on rich 14.3.4 and 15.0.0.
+    """
+    return name.startswith("link=") and len(name) > len("link=")
+
+
 def closers(markup):
     """Names this literal opens *and* closes.
 
@@ -99,14 +111,15 @@ def classify(markup, vocabulary=frozenset()):
     ``state`` values:
 
     ``styled``
-        The author meant markup here, so the tag vanishing is the point of writing it. Three
-        pieces of evidence count, all of them from the code rather than from a guess about the
-        name: this literal closes the run (``[/name]``, or the ``[/]`` shorthand, after the tag),
-        the file closes ``name`` as a pair somewhere else (``vocabulary``), or Rich parses the name
-        as a style and the tag is doing what a style does -- applying itself to the text glued
+        The author meant markup here, so the tag vanishing is the point of writing it. Four pieces of
+        evidence count, three of them read off the code rather than off a guess about the name: this
+        literal closes the run (``[/name]``, or the ``[/]`` shorthand, after the tag), the file closes
+        ``name`` as a pair somewhere else (``vocabulary``), or Rich parses the name as a style and the
+        tag is doing what a style does -- applying itself to the text glued
         after it, wherever that sits (``[bold red]Failed to …`` and
         ``f"Using {name} app from [bright_blue]{path}"``), or heading the block on the next line
-        (``[blue]\\n====``). ``unclosed`` marks those cases, the ones where a reader might have
+        (``[blue]\\n====``), or it is a ``[link=target]`` opener, which Rich renders as a hyperlink
+        and never as a missing word. ``unclosed`` marks those cases, the ones where a reader might have
         wanted a closer. A one-character name set off by a space or a tab (``[c] Continue anyway``)
         is the key the user is being told to press, not a colour: losing it is the defect. So is a
         name that parses as no style at all, and a full style spec with spaces around it mid-sentence
@@ -149,7 +162,7 @@ def classify(markup, vocabulary=frozenset()):
         # is the letter the menu is asking for, which is why PraisonAI's ``[c] Continue`` stays a
         # finding (measured on litestar 05cb007069b6, where two such lines were false positives).
         spec = parses_as_style(name) and all(len(word) > 1 for word in name.split())
-        if closed or (glued and parses_as_style(name)) or (leading and spec):
+        if closed or is_link_tag(name) or (glued and parses_as_style(name)) or (leading and spec):
             verdicts.append({"span": span, "name": name, "escaped": False, "state": "styled",
                              "unclosed": not closed})
             continue
