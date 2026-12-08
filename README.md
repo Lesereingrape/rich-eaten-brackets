@@ -143,8 +143,9 @@ flag answers, without running anything, which escaped brackets in markup sinks n
 repo mentions by name -- the difference between a *name-shaped* guard (a list of literals, blind to
 tomorrow's code) and a *rule-shaped* one (render the string, require the bracket to survive).
 
-Measured on PraisonAI `main` at `c544e611d762`, after [PR #7185](https://github.com/MervinPraison/PraisonAI/pull/7185),
-#7187 and #7196 landed 26 escaped install hints plus a name-shaped guard for them:
+Measured on PraisonAI `main` at `c544e611d762`. [PR #7185](https://github.com/MervinPraison/PraisonAI/pull/7185)
+and #7187 fixed the legacy CLI and the approval dialog; #7196 landed the 26 escaped wrapper-CLI
+install hints plus the name-shaped guard that watches them:
 
 ```
 src: 56 escaped sites in the markup sinks, 2809 test files, names they name: 259 names
