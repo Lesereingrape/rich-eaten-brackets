@@ -87,7 +87,9 @@ def main(argv=None):
             if not named:
                 summary = "(none)"
             elif len(named) <= 40:
-                summary = ", ".join(named)
+                # repr, because a test corpus full of prose brackets yields names like '' and ' '
+                # that read as a broken line when printed bare.
+                summary = ", ".join(repr(n) for n in named)
             else:
                 summary = f"{len(named)} names"
             print(f"{_rel(root)}: {len(report['sites'])} escaped sites in the markup sinks, "
