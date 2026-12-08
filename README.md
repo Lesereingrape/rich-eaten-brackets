@@ -97,14 +97,16 @@ False alarms cost review trust; misses cost nothing. Every one of those choices 
 ## Validated against
 
 `python -m rich_eaten_brackets` over the trees checked out on the machine this was written on
-(`benchmarks/brackets_sweep_2026-12-08.json` holds what `benchmarks/sweep_real.py` measured, and the
-counts are reproducible from it; they are local snapshots, not today's upstream HEAD):
+(`benchmarks/brackets_sweep_2026-12-08.json` holds what `benchmarks/sweep_real.py` measured; every row
+carries the counts, the sink breakdown and a `provenance` field saying whether it is a git clone and at
+which commit, because a row from a stale clone is not a claim about today's upstream):
 
 | tree | files scanned | lost | crash | wrapped |
 | --- | --- | --- | --- | --- |
-| mcp-agent (microsoft) | 596 | 26 | 1 | 4 |
+| mcp-agent (lastmile-ai, snapshot) | 596 | 26 | 1 | 4 |
 | deepeval (confident-ai) | 2132 | 1 | 0 | 23 |
-| crewai | 1451 | 2 | 0 | 17 |
+| crewai (clone @ `21f25b5ba`, 2026-10-25) | 1451 | 2 | 0 | 17 |
+| crewai devtools cli.py @ `f754383446` (blob read back from upstream) | 1 | 2 | 0 | 2 |
 | PraisonAI legacy CLI file | 7 | 21 | 0 | 19 |
 | astrbot | 886 | 0 | 0 | 0 |
 | opentelemetry-python | 870 | 0 | 0 | 0 |
@@ -117,6 +119,14 @@ The zeros are the point of the negative rows: a project that does not print thro
 nothing, so the report can be added to CI without a wall of noise. The PraisonAI row is the defect
 behind [MervinPraison/PraisonAI#7185](https://github.com/MervinPraison/PraisonAI/pull/7185) and
 #7187 -- 21 install hints whose package names and menu letters never reached a terminal.
+
+The pinned crewAI row is the honest version of that clone row: `work/repos/crewai` is six weeks old,
+so the one file was re-fetched from upstream `main` by blob sha and scanned again. It reports the same
+two findings, in `lib/devtools/src/crewai_devtools/cli.py:1833` and `:1900`, where
+`console.print` displays `Updated crewai dep in pyproject.toml` for a line that meant
+`crewai[tools]`. Filed as [crewAIInc/crewAI#10351](https://github.com/crewAIInc/crewAI/issues/10351),
+fixed in [#10352](https://github.com/crewAIInc/crewAI/pull/10352) with a guard test that renders all
+172 bracketed literals in that file.
 
 ## Tests
 

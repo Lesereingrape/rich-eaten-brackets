@@ -1,10 +1,14 @@
 {
- "generated": "2026-12-08T15:41:15Z",
+ "generated": "2026-12-08T16:25:01Z",
  "trees": [
   {
-   "repo": "mcp-agent (microsoft)",
+   "repo": "mcp-agent (lastmile-ai, snapshot)",
    "root": "D:/githubPR&Project/work/scratch/sweep9/mcp-agent-main",
    "files_scanned": 596,
+   "note": "zipball of the default branch fetched for this sweep; lastmile-ai/mcp-agent has had no release activity since 2026-01-25, so re-check before acting on the row",
+   "provenance": {
+    "kind": "snapshot"
+   },
    "by_state": {
     "lost": 26,
     "crash": 1,
@@ -17,7 +21,7 @@
    "files_with_findings": 9,
    "examples": [
     {
-     "repo": "mcp-agent (microsoft)",
+     "repo": "mcp-agent (lastmile-ai, snapshot)",
      "file": "examples/basic/streaming_demo/main.py",
      "line": 154,
      "sink": "console.print",
@@ -33,6 +37,10 @@
    "repo": "opentelemetry-python",
    "root": "D:/githubPR&Project/work/scratch/sweep9/opentelemetry-python-main",
    "files_scanned": 870,
+   "note": null,
+   "provenance": {
+    "kind": "snapshot"
+   },
    "by_state": {
     "lost": 0,
     "crash": 0,
@@ -46,6 +54,10 @@
    "repo": "kombu (celery)",
    "root": "D:/githubPR&Project/work/scratch/sweep9/kombu-main",
    "files_scanned": 195,
+   "note": null,
+   "provenance": {
+    "kind": "snapshot"
+   },
    "by_state": {
     "lost": 0,
     "crash": 0,
@@ -59,6 +71,10 @@
    "repo": "botocore 1.44.20",
    "root": "D:/githubPR&Project/work/scratch/sweep9/botocore-1.44.20",
    "files_scanned": 292,
+   "note": null,
+   "provenance": {
+    "kind": "snapshot"
+   },
    "by_state": {
     "lost": 0,
     "crash": 0,
@@ -72,6 +88,10 @@
    "repo": "aiohttp",
    "root": "D:/githubPR&Project/work/scratch/sweep9/aiohttp-master",
    "files_scanned": 173,
+   "note": null,
+   "provenance": {
+    "kind": "snapshot"
+   },
    "by_state": {
     "lost": 0,
     "crash": 0,
@@ -85,6 +105,13 @@
    "repo": "locust",
    "root": "D:/githubPR&Project/work/repos/locust",
    "files_scanned": 156,
+   "note": null,
+   "provenance": {
+    "kind": "git",
+    "sha": "b5524c5",
+    "commit_date": "2026-12-08T12:11:38+08:00",
+    "remote": "https://github.com/locustio/locust.git"
+   },
    "by_state": {
     "lost": 0,
     "crash": 0,
@@ -98,6 +125,10 @@
    "repo": "deepeval (confident-ai)",
    "root": "D:/githubPR&Project/work/repos/deepeval",
    "files_scanned": 2132,
+   "note": "local clone; the one finding was fixed on upstream main by the maintainer (sys.stderr.write) before this sweep was quoted",
+   "provenance": {
+    "kind": "snapshot"
+   },
    "by_state": {
     "lost": 1,
     "crash": 0,
@@ -113,6 +144,13 @@
    "repo": "crewai",
    "root": "D:/githubPR&Project/work/repos/crewai",
    "files_scanned": 1451,
+   "note": "local clone; the same two findings were re-confirmed against upstream main before the PR was opened",
+   "provenance": {
+    "kind": "git",
+    "sha": "21f25b5ba",
+    "commit_date": "2026-10-25T20:43:26+08:00",
+    "remote": "https://github.com/Lesereingrape/crewAI.git"
+   },
    "by_state": {
     "lost": 2,
     "crash": 0,
@@ -125,9 +163,35 @@
    "examples": []
   },
   {
+   "repo": "crewai devtools cli.py @ f754383446",
+   "root": "D:/githubPR&Project/work/scratch/crew/upstream_pinned",
+   "files_scanned": 1,
+   "note": "single blob read back from upstream main by sha (5b7fbd46dd07f3bd49d874c2d847dd4031b2d709); crewAIInc/crewAI#10352 fixes both findings",
+   "provenance": {
+    "kind": "snapshot"
+   },
+   "by_state": {
+    "lost": 2,
+    "crash": 0,
+    "wrapped": 2
+   },
+   "lost_by_sink": {
+    "console.print": 2
+   },
+   "files_with_findings": 1,
+   "examples": []
+  },
+  {
    "repo": "astrbot",
    "root": "D:/githubPR&Project/work/repos/astrbot",
    "files_scanned": 886,
+   "note": null,
+   "provenance": {
+    "kind": "git",
+    "sha": "dd3e4a89",
+    "commit_date": "2026-12-08T10:00:10+08:00",
+    "remote": "https://github.com/Lesereingrape/AstrBot.git"
+   },
    "by_state": {
     "lost": 0,
     "crash": 0,
@@ -141,6 +205,10 @@
    "repo": "PraisonAI legacy CLI file",
    "root": "D:/githubPR&Project/work/scratch/praison_final",
    "files_scanned": 7,
+   "note": null,
+   "provenance": {
+    "kind": "snapshot"
+   },
    "by_state": {
     "lost": 21,
     "crash": 0,
