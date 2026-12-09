@@ -14,11 +14,14 @@ reports the brackets a user will lose -- with the line it printed and the line t
 
 ```bash
 pipx install git+https://github.com/Lesereingrape/rich-eaten-brackets.git
+# ...or without git, from the wheel on the latest Release:
+pipx install https://github.com/Lesereingrape/rich-eaten-brackets/releases/download/v0.2.3/rich_eaten_brackets-0.2.3-py3-none-any.whl
 rich-eaten-brackets src/                     # or: python -m rich_eaten_brackets [path ...]
 ```
 
-Not on PyPI yet -- `pip install rich-eaten-brackets` 404s, so the git URL above is the install path,
-and it is what the `pip install` line in CI would use. A clone needs no install step at all:
+Not on PyPI yet -- `pip install rich-eaten-brackets` 404s. The two paths above are the supported ones, and
+both were run against what is published here: each installs a CLI that exits 1 on `tests/fixtures/bristles.py`
+with the findings shown below. A clone needs no install step at all:
 `python -m pytest` runs against `src/` (see "Tests").
 
 ## What a finding looks like
