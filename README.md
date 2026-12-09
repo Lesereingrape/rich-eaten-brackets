@@ -1,5 +1,7 @@
 # `pip install praisonai[ui]` prints `pip install praisonai`
 
+![CI](https://github.com/Lesereingrape/rich-eaten-brackets/actions/workflows/ci.yml/badge.svg)
+
 Rich is the nicest way to make a Python CLI look good, and it has one silent failure mode:
 **brackets the author meant as text are markup**. `[ui]`, `[y]`, `[name]`, `pkg[extra]` are deleted
 before the reader sees them; an unmatched `[/ui]` raises `MarkupError` and prints nothing at all.
