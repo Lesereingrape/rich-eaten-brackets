@@ -1,6 +1,7 @@
 # `pip install praisonai[ui]` prints `pip install praisonai`
 
 ![CI](https://github.com/Lesereingrape/rich-eaten-brackets/actions/workflows/ci.yml/badge.svg)
+[Release v0.2.3](https://github.com/Lesereingrape/rich-eaten-brackets/releases/tag/v0.2.3) -- tagged trees are exactly what the install command below builds from.
 
 Rich is the nicest way to make a Python CLI look good, and it has one silent failure mode:
 **brackets the author meant as text are markup**. `[ui]`, `[y]`, `[name]`, `pkg[extra]` are deleted
